@@ -50,6 +50,7 @@ input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padd
 .sec{width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:13px;font-size:15px;font-weight:700;margin-top:10px;cursor:pointer}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin-top:12px}
 .note{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:7px 11px;font-size:13px;cursor:pointer}.chip.on{background:var(--green);border-color:var(--green);color:#fff}
 .spice{font-size:12px;color:var(--muted);text-align:center;margin:18px 0 0}
 </style></head><body>
 <header>
@@ -80,6 +81,8 @@ try{lang=localStorage.getItem("sm_lang")||lang}catch(e){}
 const q=new URLSearchParams(location.search);
 let table=q.get("table")||q.get("t")||"";
 const tableFromQR=!!table;
+const TAGS=[["Не остро","Not spicy","ไม่เผ็ด"],["Слегка остро","Mild","เผ็ดน้อย"],["Средне остро","Medium spicy","เผ็ดกลาง"],["Остро","Hot","เผ็ดมาก"],["Очень остро","Very hot","เผ็ดที่สุด"],["Без льда","No ice","ไม่ใส่น้ำแข็ง"],["Без кинзы","No coriander","ไม่ใส่ผักชี"],["Без лука","No onion","ไม่ใส่หัวหอม"],["Без арахиса","No peanuts","ไม่ใส่ถั่วลิสง"],["Без сахара","No sugar","ไม่ใส่น้ำตาล"],["Аллергия на морепродукты","Seafood allergy","แพ้อาหารทะเล"],["Подать всё сразу","Serve all together","เสิร์ฟพร้อมกันทั้งหมด"],["Детский стульчик","Baby chair","ขอเก้าอี้เด็ก"]];
+let tags=new Set();let cmt="";
 let cart={};
 let phone="";try{phone=localStorage.getItem("sm_phone")||""}catch(e){}
 function normPhone(p){let d=(p||"").replace(/\D/g,"");if(!d)return"";if(d.startsWith("00"))d=d.slice(2);if(d.length<=10&&d.startsWith("0"))d="66"+d.slice(1);if(d.length==10&&d.startsWith("9"))d="7"+d;if(d.length==11&&d.startsWith("8"))d="7"+d.slice(1);return d}
@@ -131,6 +134,7 @@ function open_(h,v){$("box").innerHTML=h;$("box").dataset.v=v||"";$("sheet").cla
 function close_(){$("sheet").classList.add("hide")}
 $("sheet").onclick=e=>{if(e.target.id=="sheet")close_()};
 function lineName(k){const[i,v]=k.split("|");const it=MENU.items[i];return iname(it)+(v!==""?" ("+vname(it.v[v][0])+")":"")}
+function tg(i,el){tags.has(i)?tags.delete(i):tags.add(i);el.classList.toggle("on")}
 function showCart(){
   const t=T[lang];const ks=Object.keys(cart);
   let h=`<h3>${t.cart}${table?" · "+t.table+" "+table:""}<button class="x" onclick="close_()">×</button></h3>`;
@@ -139,32 +143,48 @@ function showCart(){
   h+=`<div class="tot"><span>${t.total}</span><span>${fmt(sum())}</span></div>`;
   if(!tableFromQR) h+=`<label class="l">${t.tableQ}</label><input id="tIn" inputmode="numeric" value="${table}" placeholder="${t.tableHint}" oninput="table=this.value.trim();">`;
   h+=`<label class="l">${t.phone}</label><input id="ph" type="tel" inputmode="tel" value="${phone}" placeholder="${t.phoneHint}" oninput="phone=this.value">`;
-  h+=`<label class="l">${t.comment}</label><textarea id="cm" rows="2"></textarea>`;
+  h+=`<label class="l">${lang=="ru"?"Пожелания":"Requests"}</label><div class="chips">`+TAGS.map((g,gi)=>`<button class="chip${tags.has(gi)?" on":""}" onclick="tg(${gi},this)">${lang=="ru"?g[0]:g[1]}</button>`).join("")+`</div>`;
+  h+=`<label class="l">${t.comment}</label><textarea id="cm" rows="2" oninput="cmt=this.value">${cmt}</textarea>`;
   h+=`<button class="big" onclick="send()">${t.send}</button><div class="note">${t.note}</div>`;
   open_(h,"cart");
 }
 $("cartBtn").onclick=showCart;
 function wa(text){location.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(text)}
 const V_TH={"Курица":"ไก่","Свинина":"หมู","Говядина":"เนื้อ","Креветки":"กุ้ง","Кальмар":"ปลาหมึก","Морепродукты":"ทะเลรวม","Овощи":"ผัก","Стейк":"สเต็ก","Утка":"เป็ด","Рыба":"ปลา","Краб":"ปู","Бокал":"แก้ว","Кувшин":"เหยือก","Маленькое":"เล็ก","Маленькая":"เล็ก","Большое":"ใหญ่","Большая":"ใหญ่","Большой":"ใหญ่","Средний":"กลาง","С креветками":"กุ้ง","С морепродуктами":"ทะเลรวม"};
-function send(){
+async function toThai(text){
+  if(!text)return "";
+  if(/[\u0E00-\u0E7F]/.test(text))return text;
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q="+encodeURIComponent(text),{signal:ctl.signal});
+    clearTimeout(tm);const j=await r.json();const out=j[0].map(x=>x[0]).join("").trim();return out||text}catch(e){return text}
+}
+async function send(){
   const t=T[lang];
   if(!table){alertBox(t.needTable);return}
   const pe=$("ph"); if(pe)phone=pe.value;
   if(normPhone(phone).length<8){if(pe){pe.focus();pe.style.borderColor="var(--red)";pe.value="";pe.placeholder=t.needPhone}return}
   try{localStorage.setItem("sm_phone",phone)}catch(e){}
   const ks=Object.keys(cart), cm=(($("cm")||{}).value||"").trim();
+  const tg_=[...tags].sort((a,b)=>a-b);
+  const btn=document.querySelector(".big"); if(btn){btn.disabled=true;btn.style.opacity=.6}
+  const cmTh=await toThai(cm);
+  if(btn){btn.disabled=false;btn.style.opacity=1}
   // Тайский блок
   let th=`🧾 ออเดอร์ - โต๊ะ ${table}\n\n`;
   ks.forEach((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];
     const vv=v!==""?" ("+(V_TH[it.v[v][0]]||V_EN[it.v[v][0]]||it.v[v][0])+")":"";
     th+=`${n+1}. ${it.e}${vv} x ${cart[k]} = ${fmt(priceOf(k)*cart[k])}\n`;});
-  th+=`\nรวม: ${fmt(sum())}`; if(cm)th+=`\nหมายเหตุ: ${cm}`;
+  th+=`\nรวม: ${fmt(sum())}`;
+  if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;
+  if(cm)th+=`\nหมายเหตุ: ${cmTh}`+(cmTh!==cm?` (แปลอัตโนมัติ)`:"");
   // Русский блок
   let ru=`🧾 Заказ - Стол ${table}\n\n`;
   ks.forEach((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];
     const vv=v!==""?" ("+it.v[v][0]+")":"";
     ru+=`${n+1}. ${it.n}${vv} × ${cart[k]} = ${fmt(priceOf(k)*cart[k])}\n`;});
-  ru+=`\nИтого: ${fmt(sum())}`; if(cm)ru+=`\nКомментарий: ${cm}`;
+  ru+=`\nИтого: ${fmt(sum())}`;
+  if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;
+  if(cm)ru+=`\nКомментарий: ${cm}`;
   wa(th+"\n\n- - - - - - - - - -\n\n"+ru+phoneLines());
 }
 function waiter(){if(!table){askTable(()=>waiter());return}wa(`🙋 โต๊ะ ${table}: กรุณาเรียกพนักงาน\n🙋 Стол ${table}: позовите, пожалуйста, официанта`+phoneLines())}
