@@ -100,7 +100,7 @@ h4.cath{font-size:18px;font-weight:700;margin:26px 0 12px;scroll-margin-top:64px
 .nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);cursor:pointer;position:relative;min-width:64px}
 .nav button.on{color:var(--acc)}
 .nav i{font-size:24px}
-.bagw{position:relative;width:30px;height:24px;display:block;margin:0 -3px}.bagw svg{width:30px;height:24px;display:block;overflow:visible}.bagw .bb{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s}.bagw .bw{fill:none;stroke:currentColor;stroke-width:1.7;transition:stroke .25s}.bagw .bc{fill:#e5484d;stroke:var(--bg);stroke-width:1.6;opacity:0;transform:scale(.4);transform-origin:16px 10.5px;transition:opacity .2s,transform .25s cubic-bezier(.23,1,.32,1)}#nCart.full .bb,#nCart.full .bw{stroke:#e5484d}#nCart.full .bc{opacity:1;transform:none}.nav #nCart .badge{position:absolute;left:6px;width:20px;top:3.5px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.bagw{position:relative;width:30px;height:24px;display:block;margin:0 -3px}.bagw svg{width:30px;height:24px;display:block;overflow:visible}.bagw .bb{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s}.bagw .bw{fill:none;stroke:currentColor;stroke-width:1.7;transition:stroke .25s}.bagw .bc{fill:#e5484d;stroke:var(--bg);stroke-width:1.6;opacity:0;transform:scale(.4);transform-origin:16px 10.5px;transition:opacity .2s,transform .25s cubic-bezier(.23,1,.32,1)}#nCart.full .bb,#nCart.full .bw,.dcart.full .bb,.dcart.full .bw{stroke:#e5484d}#nCart.full .bc,.dcart.full .bc{opacity:1;transform:none}.dcart{width:auto;padding:0 10px}.dcart .bagw{margin:0}.dcart .badge{position:absolute;left:6px;width:20px;top:3.5px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums}.dcart .badge.hide{display:none}.nav #nCart .badge{position:absolute;left:6px;width:20px;top:3.5px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 /* full-screen pages */
 .page{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none}
 .page.show{display:block}
@@ -191,7 +191,7 @@ input.f:focus,textarea.f:focus{border-color:var(--acc)}
 <div class="nav"><div class="in">
  <button id="nMenu" class="on"><i class="ph-fill ph-house"></i><span id="tnMenu"></span></button>
  <button id="nSearch"><i class="ph ph-magnifying-glass"></i><span id="tnSearch"></span></button>
- <button id="nCart"><span class="bagw"><svg viewBox="0 0 30 24" aria-hidden="true"><path class="bb" d="M1.5 3.5h3.2l3.3 12.5h14.2l3.3-10H6"/><circle class="bw" cx="10.5" cy="20.3" r="1.9"/><circle class="bw" cx="20.5" cy="20.3" r="1.9"/><circle class="bc" cx="16" cy="10.5" r="7.8"/></svg><i class="badge hide" id="badge"></i></span><span id="tnCart"></span></button>
+ <button id="nCart"><span class="bagw"><svg viewBox="0 0 30 24" aria-hidden="true" id="cartSvg"><path class="bb" d="M1.5 3.5h3.2l3.3 12.5h14.2l3.3-10H6"/><circle class="bw" cx="10.5" cy="20.3" r="1.9"/><circle class="bw" cx="20.5" cy="20.3" r="1.9"/><circle class="bc" cx="16" cy="10.5" r="7.8"/></svg><i class="badge hide" id="badge"></i></span><span id="tnCart"></span></button>
  <button id="nWaiter"><i class="ph ph-bell-simple"></i><span id="tnWaiter"></span></button>
 </div></div>
 
@@ -297,6 +297,7 @@ function pickCat(ci){curCat=ci;renderHome();const el=ci>=0?$("chiprow"):null;if(
 function promo(pi){const p=PROMOS[pi];if(!p.find){openSheet(`<h3>${p[lang][0].replace("<br>"," ")}</h3><p style="color:#cfcfcf">${lang=="ru"?"Оставьте отзыв о визите на Яндекс или Google Картах, покажите его официанту и получите мороженое в подарок.":"Leave a review on Google or Yandex Maps, show it to the waiter and get a free ice cream."}</p><button class="cta" onclick="closeSheet()">OK</button>`);return}
  const ii=MENU.items.findIndex(x=>x.n==p.find);if(ii>=0)openItem(ii)}
 function quick(ii){const it=MENU.items[ii];if(it.v.length){openItem(ii);return}openN.delete(ii);const id=nid(ii);delete inote[ii];chg(ii+"||"+id,1)}
+const cartN=()=>Object.values(cart).reduce((a,b)=>a+b,0);let CART_SVG="";
 function dec(ii){const ks=Object.keys(cart).filter(k=>k.split("|")[0]==ii);if(ks.length)chg(ks[ks.length-1],-1)}
 function chg(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];renderList();badge();if($("cartPage").classList.contains("show"))renderCart()}
 let lastN=0;
@@ -310,7 +311,7 @@ let dItem=-1,dVar=0,dQty=1;
 function openItem(ii){dWish=false;dItem=ii;dVar=0;dQty=1;renderDetail();$("detail").scrollTop=0;showPage($("detail"));history.pushState({p:"d"},"")}
 function renderDetail(){
  const t=T[lang],it=MENU.items[dItem];const pr=it.v.length?it.v[dVar][1]:it.p;
- let h=`<div class="dhero" style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="" onerror="this.outerHTML='<div class=dnoimg>'+csvg(${it.c})+'</div>'">`:`<div class="dnoimg">${csvg(it.c)}</div>`}<div class="dtop"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><button class="back" aria-label="cart" onclick="history.back();setTimeout(openCart,50)">${ico("shopping-bag")}</button></div></div>
+ let h=`<div class="dhero" style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="" onerror="this.outerHTML='<div class=dnoimg>'+csvg(${it.c})+'</div>'">`:`<div class="dnoimg">${csvg(it.c)}</div>`}<div class="dtop"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><button class="back dcart${cartN()?" full":""}" aria-label="cart" onclick="history.back();setTimeout(openCart,50)"><span class="bagw">${CART_SVG}<i class="badge${cartN()?"":" hide"}">${cartN()||""}</i></span></button></div></div>
  <div class="dbody"><h1>${esc(iname(it))}</h1>${lang=="ru"&&it.e!==it.n?`<div class="en">${esc(it.e)}</div>`:""}
  <div class="dprice">${fmt(pr)}</div>${lang=="ru"&&it.d?`<p>${esc(it.d)}</p>`:""}`;
  if(it.v.length){h+=`<div class="lab">${t.choose}</div>`+it.v.map((v,vi)=>`<button class="vopt${vi==dVar?" on":""}" onclick="dVar=${vi};renderDetail()"><span>${esc(vname(v[0]))}</span><b>${fmt(v[1])}</b></button>`).join("")}
@@ -395,5 +396,6 @@ $("tblBtn").onclick=()=>{if(!tableFromQR)askTable()};
 $("lang").onclick=()=>{lang=lang=="ru"?"en":"ru";try{localStorage.setItem("sm_lang",lang)}catch(e){};renderHome()};
 $("q").oninput=e=>{query=e.target.value.trim();curCat=-1;renderHome()};
 addEventListener("popstate",()=>{if($("lb").classList.contains("show")){lbClose(1);return}hidePage($("detail"));hidePage($("cartPage"));setNav("nMenu")});
+CART_SVG=$("cartSvg").outerHTML.replace(' id="cartSvg"',"");
 renderHome();
 </script></body></html>
