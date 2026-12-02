@@ -231,8 +231,9 @@ function nUpd(ii,el){const card=el.closest(".it,.dwish");card.querySelector(".wi
 function nDone(ii,el){openN.delete(ii);el.closest(".it").classList.remove("nopen")}
 const TAGS=[["Не остро","Not spicy","ไม่เผ็ด"],["Слегка остро","Mild","เผ็ดน้อย"],["Средне остро","Medium spicy","เผ็ดกลาง"],["Остро","Spicy","เผ็ด"],["Очень остро","Very hot","เผ็ดที่สุด"],["Без льда","No ice","ไม่ใส่น้ำแข็ง"],["Без кинзы","No coriander","ไม่ใส่ผักชี"],["Без лука","No onion","ไม่ใส่หัวหอม"],["Без арахиса","No peanuts","ไม่ใส่ถั่วลิสง"],["Без сахара","No sugar","ไม่ใส่น้ำตาล"],["Аллергия на морепродукты","Seafood allergy","แพ้อาหารทะเล"],["Подать всё сразу","Serve all together","เสิร์ฟพร้อมกันทั้งหมด"],["Детский стульчик","Baby chair","ขอเก้าอี้เด็ก"],["Острота 1/5","Spicy 1/5","เผ็ดระดับ 1/5"],["Острота 2/5","Spicy 2/5","เผ็ดระดับ 2/5"],["Острота 3/5","Spicy 3/5","เผ็ดระดับ 3/5"],["Острота 4/5","Spicy 4/5","เผ็ดระดับ 4/5"],["Острота 5/5","Spicy 5/5","เผ็ดระดับ 5/5"]];
 const pimg=f=>CONFIG.img+f;
+const REVIEW_URL="https://yandex.com/maps/org/salsa_mexicana/133755166431/?tab=reviews&ll=98.300416%2C7.895578&z=14";
 const PROMOS=[
- {main:1,img:"promo_icecream.jpg",ru:["Мороженое в подарок","За отзыв о визите на Яндекс или Google Картах","Как получить"],en:["Free ice cream","For a review on Google or Yandex Maps","How to get it"]},
+ {main:1,img:"promo_icecream.jpg",ru:["Мороженое в подарок","За отзыв о визите на Яндекс Картах","Как получить"],en:["Free ice cream","For a review on Yandex Maps","How to get it"]},
  {ru:["Маргарита","Фроузен с лаймом и солёным краем","Попробовать"],en:["Margarita","Frozen, with lime and a salted rim","Try it"],find:"Фроузен маргарита лимонная"},
  {ru:["Фахитас на сковороде","Хит мексиканской кухни","Заказать"],en:["Sizzling Fajitas","Our Mexican bestseller","Order"],find:"Фахитас на сковороде"},
  {ru:["Том Ям Кунг","Настоящий тайский суп с креветками","Заказать"],en:["Tom Yum Goong","Authentic Thai soup with shrimp","Order"],find:"Том Ям Кунг"}];
@@ -294,7 +295,7 @@ function renderList(){
 }
 function togD(ii,el){openD.has(ii)?openD.delete(ii):openD.add(ii);el.closest(".it").classList.toggle("open")}
 function pickCat(ci){curCat=ci;renderHome();const el=ci>=0?$("chiprow"):null;if(el)el.scrollIntoView({behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"})}
-function promo(pi){const p=PROMOS[pi];if(!p.find){openSheet(`<h3>${p[lang][0].replace("<br>"," ")}</h3><p style="color:#cfcfcf">${lang=="ru"?"Оставьте отзыв о визите на Яндекс или Google Картах, покажите его официанту и получите мороженое в подарок.":"Leave a review on Google or Yandex Maps, show it to the waiter and get a free ice cream."}</p><button class="cta" onclick="closeSheet()">OK</button>`);return}
+function promo(pi){const p=PROMOS[pi];if(!p.find){openSheet(`<h3>${p[lang][0].replace("<br>"," ")}</h3><p style="color:#cfcfcf">${lang=="ru"?"Оставьте отзыв о визите на Яндекс Картах, вышлите скриншот в WhatsApp или покажите официанту.":"Leave a review of your visit on Yandex Maps, send a screenshot via WhatsApp or show it to the waiter."}</p><a class="cta" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="${REVIEW_URL}" target="_blank" rel="noopener" onclick="closeSheet()">${lang=="ru"?"Оставить отзыв":"Leave a review"}</a>`);return}
  const ii=MENU.items.findIndex(x=>x.n==p.find);if(ii>=0)openItem(ii)}
 function quick(ii){const it=MENU.items[ii];if(it.v.length){openItem(ii);return}openN.delete(ii);const id=nid(ii);delete inote[ii];chg(ii+"||"+id,1)}
 const cartN=()=>Object.values(cart).reduce((a,b)=>a+b,0);let CART_SVG="";
