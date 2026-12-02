@@ -85,7 +85,7 @@ button{font:inherit;color:inherit}
 .nsum[hidden]{display:none}.nsum{font-size:12px;color:#f2c94c;margin:-3px 0 6px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .npan{flex-basis:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease-out)}
 .ci.nopen .more.wish i{transform:rotate(180deg)}.it.nopen .npan,.cwish.open .npan{grid-template-rows:1fr}.ci{flex-wrap:wrap;row-gap:0}.ci .zoom{cursor:zoom-in;flex:none;border:0;padding:0;background:none;border-radius:var(--rc)}
-#lb{position:fixed;inset:0;z-index:50;background:rgba(8,9,9,.92);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}#lb.show{display:flex}#lb figure{margin:0;max-width:560px;width:100%}#lb img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:16px}#lb figcaption{color:var(--tx);font-weight:700;font-size:17px;text-align:center;margin-top:14px}.lbx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}.ci .npan{flex-basis:100%}.ci.nopen .npan{grid-template-rows:1fr}.ci .more.wish{margin:2px 0 4px;font-size:12.5px}.ci .nsum{margin:2px 0 2px}.cwish{margin:18px 0 4px}.cwish .more.wish{font-size:15px;margin:0}.cwish.open .more.wish i{transform:rotate(180deg)}.cwish .tags{padding-top:10px}.npan>div{overflow:hidden;min-height:0}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(8,9,9,.92);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}#lb.show{display:flex}#lb figure{margin:0;max-width:560px;width:100%}#lb img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:16px}#lb figcaption{color:var(--tx);font-weight:700;font-size:17px;text-align:center;margin-top:14px}.lbx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}.ci .npan{flex-basis:100%}.ci.nopen .npan{grid-template-rows:1fr}.ci .more.wish{margin:2px 0 4px;font-size:12.5px}.ci .nsum{margin:2px 0 2px}.dwish{margin:20px 0 4px}.dwish .more.wish{font-size:15px;margin:0}.dwish .nsum{font-size:13.5px;margin:0 0 6px}.dwish.nopen .npan{grid-template-rows:1fr}.dwish.nopen .more.wish i{transform:rotate(180deg)}.cwish{margin:18px 0 4px}.cwish .more.wish{font-size:15px;margin:0}.cwish.open .more.wish i{transform:rotate(180deg)}.cwish .tags{padding-top:10px}.npan>div{overflow:hidden;min-height:0}
 .ntags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 8px}.ntags::-webkit-scrollbar{display:none}
 .ntag{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
 .ntag.on{background:#3a3115;border-color:#f2c94c;color:#f2c94c}
@@ -221,7 +221,7 @@ const knote=k=>{const x=k.split("|")[2];return x?NOTES[+x]:null};
 function togN(ii,el){const card=el.closest(".it");openN.has(ii)?openN.delete(ii):openN.add(ii);card.classList.toggle("nopen");if(openN.has(ii)&&!RM.matches)setTimeout(()=>{const r=card.getBoundingClientRect();if(r.bottom>innerHeight-80)scrollBy({top:r.bottom-innerHeight+90,behavior:"smooth"})},230)}
 function ntag(ii,ti,el){const n=ngot(ii),sp=[0,1,2,3,4];const on=n.t.includes(ti);if(sp.includes(ti))n.t=n.t.filter(x=>!sp.includes(x));else n.t=n.t.filter(x=>x!=ti);if(!on)n.t.push(ti);el.parentNode.querySelectorAll(".ntag").forEach(b=>b.classList.toggle("on",n.t.includes(+b.dataset.t)));nUpd(ii,el)}
 function ntxt(ii,el){ngot(ii).c=el.value;nUpd(ii,el)}
-function nUpd(ii,el){const card=el.closest(".it");card.querySelector(".wish").classList.toggle("has",nhas(ii));const sm=card.querySelector(".nsum");const tx=nTxt(inote[ii],lang=="ru"?0:1);sm.textContent=tx;sm.hidden=!tx}
+function nUpd(ii,el){const card=el.closest(".it,.dwish");card.querySelector(".wish").classList.toggle("has",nhas(ii));const sm=card.querySelector(".nsum");const tx=nTxt(inote[ii],lang=="ru"?0:1);sm.textContent=tx;sm.hidden=!tx}
 function nDone(ii,el){openN.delete(ii);el.closest(".it").classList.remove("nopen")}
 const TAGS=[["Не остро","Not spicy","ไม่เผ็ด"],["Слегка остро","Mild","เผ็ดน้อย"],["Средне остро","Medium spicy","เผ็ดกลาง"],["Остро","Hot","เผ็ดมาก"],["Очень остро","Very hot","เผ็ดที่สุด"],["Без льда","No ice","ไม่ใส่น้ำแข็ง"],["Без кинзы","No coriander","ไม่ใส่ผักชี"],["Без лука","No onion","ไม่ใส่หัวหอม"],["Без арахиса","No peanuts","ไม่ใส่ถั่วลิสง"],["Без сахара","No sugar","ไม่ใส่น้ำตาล"],["Аллергия на морепродукты","Seafood allergy","แพ้อาหารทะเล"],["Подать всё сразу","Serve all together","เสิร์ฟพร้อมกันทั้งหมด"],["Детский стульчик","Baby chair","ขอเก้าอี้เด็ก"]];
 const pimg=f=>CONFIG.img+f;
@@ -237,7 +237,7 @@ try{lang=localStorage.getItem("sm_lang")||lang}catch(e){}
 const qs=new URLSearchParams(location.search);
 let table=qs.get("table")||qs.get("t")||"";
 const tableFromQR=!!table;
-let cedit=null,cwOpen=false,openD=new Set(),openN=new Set(),inote={},NOTES=[""];let cart={},tags=new Set(),cmt="",curCat=-1,query="";
+let dWish=false,cedit=null,cwOpen=false,openD=new Set(),openN=new Set(),inote={},NOTES=[""];let cart={},tags=new Set(),cmt="",curCat=-1,query="";
 let phone="";try{phone=localStorage.getItem("sm_phone")||""}catch(e){}
 const $=id=>document.getElementById(id);
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
@@ -301,13 +301,14 @@ function priceOf(k){const[i,v]=k.split("|");const it=MENU.items[i];return v!==""
 
 // detail
 let dItem=-1,dVar=0,dQty=1;
-function openItem(ii){dItem=ii;dVar=0;dQty=1;renderDetail();$("detail").scrollTop=0;showPage($("detail"));history.pushState({p:"d"},"")}
+function openItem(ii){dWish=false;dItem=ii;dVar=0;dQty=1;renderDetail();$("detail").scrollTop=0;showPage($("detail"));history.pushState({p:"d"},"")}
 function renderDetail(){
  const t=T[lang],it=MENU.items[dItem];const pr=it.v.length?it.v[dVar][1]:it.p;
  let h=`<div style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="" onerror="this.outerHTML='<div class=dnoimg>'+csvg(${it.c})+'</div>'">`:`<div class="dnoimg">${csvg(it.c)}</div>`}<div class="dtop"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><button class="back" aria-label="cart" onclick="history.back();setTimeout(openCart,50)">${ico("shopping-bag")}</button></div></div>
  <div class="dbody"><h1>${esc(iname(it))}</h1>${lang=="ru"&&it.e!==it.n?`<div class="en">${esc(it.e)}</div>`:""}
  <div class="dprice">${fmt(pr)}</div>${lang=="ru"&&it.d?`<p>${esc(it.d)}</p>`:""}`;
  if(it.v.length){h+=`<div class="lab">${t.choose}</div>`+it.v.map((v,vi)=>`<button class="vopt${vi==dVar?" on":""}" onclick="dVar=${vi};renderDetail()"><span>${esc(vname(v[0]))}</span><b>${fmt(v[1])}</b></button>`).join("")}
+ const dn=inote[dItem];h+=`<div class="dwish${dWish?" nopen":""}"><div class="nsum"${nhas(dItem)?"":" hidden"}>${esc(nTxt(dn,lang=="ru"?0:1))}</div><button class="more wish${nhas(dItem)?" has":""}" onclick="dWish=!dWish;this.parentNode.classList.toggle('nopen')">${t.wishS}${ico("caret-down")}</button><div class="npan"><div><div class="ntags">${nset(dItem).map(ti=>`<button class="ntag${(dn||{t:[]}).t.includes(ti)?" on":""}" data-t="${ti}" onclick="ntag(${dItem},${ti},this)">${lang=="ru"?TAGS[ti][0]:TAGS[ti][1]}</button>`).join("")}</div><div class="nrow"><input class="nin" maxlength="120" placeholder="${t.wishHint}" value="${esc((dn||{c:""}).c)}" oninput="ntxt(${dItem},this)" onkeydown="if(event.key=='Enter'){this.blur();dWish=false;this.closest('.dwish').classList.remove('nopen')}"><button class="nok" onclick="dWish=false;this.closest('.dwish').classList.remove('nopen')">${t.ok}</button></div></div></div></div>`;
  h+=`<div class="lab">${t.qty}</div><div class="stepper"><button aria-label="-" onclick="dQty=Math.max(1,dQty-1);renderDetail()">${ico("minus")}</button><span>${dQty}</span><button aria-label="+" onclick="dQty++;renderDetail()">${ico("plus")}</button></div></div>
  <div class="fbar"><button class="cta" onclick="addDetail()">${ico("plus")} ${t.add} · ${fmt(pr*dQty)}</button></div>`;
  $("detail").innerHTML=h;
