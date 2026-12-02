@@ -175,6 +175,7 @@ const MENU={"cats":["Мексиканские закуски","Мексикан�
 const CAT_EN={"Мексиканские закуски":"Mexican Starters","Мексиканские супы и салаты":"Mexican Soups & Salads","Тако, буррито, фахитас":"Tacos & Burritos","Бургеры и американская классика":"Burgers","Горячие блюда: мясо и рыба":"Mains","Соусы и гарниры":"Sauces & Sides","Тайские салаты":"Thai Salads","Тайские закуски":"Thai Starters","Тайские супы":"Thai Soups","Тайские карри":"Thai Curries","Вок и жареные блюда":"Stir-Fried","Лапша и рис":"Noodles & Rice","Рыба":"Fish","Морепродукты":"Seafood","Паста":"Pasta","Коктейли":"Cocktails","Безалкогольные коктейли":"Mocktails","Текила (порция)":"Tequila","Крепкий алкоголь":"Spirits","Вино (бутылка)":"Wine","Пиво":"Beer","Кофе и чай":"Coffee & Tea","Фреши и шейки":"Juices & Shakes","Безалкогольные напитки":"Soft Drinks"};
 const CAT_RU_SHORT={"Мексиканские закуски":"Закуски","Мексиканские супы и салаты":"Супы и салаты","Тако, буррито, фахитас":"Тако и буррито","Бургеры и американская классика":"Бургеры","Горячие блюда: мясо и рыба":"Горячее","Соусы и гарниры":"Соусы","Тайские салаты":"Тайские салаты","Тайские закуски":"Тайские закуски","Тайские супы":"Тайские супы","Тайские карри":"Карри","Вок и жареные блюда":"Вок","Лапша и рис":"Лапша и рис","Рыба":"Рыба","Морепродукты":"Морепродукты","Паста":"Паста","Коктейли":"Коктейли","Безалкогольные коктейли":"Мокктейли","Текила (порция)":"Текила","Крепкий алкоголь":"Алкоголь","Вино (бутылка)":"Вино","Пиво":"Пиво","Кофе и чай":"Кофе и чай","Фреши и шейки":"Фреши","Безалкогольные напитки":"Напитки"};
 const CAT_IC=["pepper","bowl-food","pepper","hamburger","cooking-pot","bowl-food","bowl-food","bowl-food","bowl-steam","bowl-steam","cooking-pot","bowl-steam","fish","fish-simple","bowl-food","martini","martini","brandy","brandy","wine","beer-bottle","coffee","orange-slice","drop"];
+function imgFail(el,c){const d=document.createElement("div");d.className=el.className;d.innerHTML=ico(CAT_IC[c]||"fork-knife");el.replaceWith(d)}
 const ico=(n,f)=>`<i class="ph${f?"-fill":""} ph-${n}"></i>`;
 const CAT_IMG=MENU.cats.map((c,ci)=>{const it=MENU.items.find(x=>x.c==ci&&x.i);return it?CONFIG.img+it.i:""});
 const V_EN={"Курица":"Chicken","Свинина":"Pork","Говядина":"Beef","Креветки":"Shrimp","Кальмар":"Squid","Морепродукты":"Seafood","Овощи":"Veggie","Стейк":"Steak","Утка":"Duck","Рыба":"Fish","Краб":"Crab","Бокал":"Glass","Кувшин":"Pitcher","Маленькое":"Small","Большое":"Large","Маленькая":"Small","Большая":"Large","Средний":"Medium","Большой":"Large","Классика":"Classic","Сыр и халапеньо":"Cheese & jalapeno","С креветками":"Shrimp","С морепродуктами":"Seafood","Чизбургер":"Cheeseburger","Блю-чиз + сыр":"Blue cheese","Бекон + сыр":"Bacon & cheese","Авокадо + сыр":"Avocado & cheese","Гуакамоле":"Guacamole","Приготовь свой гуакамоле":"Make your own guacamole","250 г":"250 g","500 г":"500 g"};
@@ -200,7 +201,7 @@ const vname=l=>lang=="en"?(V_EN[l]||l):l;
 const iname=it=>lang=="en"?it.e:it.n;
 const cname=(c,short)=>lang=="en"?(CAT_EN[c]||c):(short?(CAT_RU_SHORT[c]||c):c);
 const img=it=>it.i?CONFIG.img+it.i:"";
-const phHTML=(it,cls)=>it.i?`<img class="${cls}" loading="lazy" src="${img(it)}" alt="">`:`<div class="${cls}">${ico(CAT_IC[it.c]||"fork-knife")}</div>`;
+const phHTML=(it,cls)=>it.i?`<img class="${cls}" loading="lazy" src="${img(it)}" alt="" onerror="imgFail(this,${it.c})">`:`<div class="${cls}">${ico(CAT_IC[it.c]||"fork-knife")}</div>`;
 const minP=it=>it.v.length?Math.min(...it.v.map(v=>v[1])):it.p;
 const priceTxt=it=>(it.v.length?T[lang].from:"")+fmt(minP(it));
 const cnt=ii=>Object.keys(cart).filter(k=>k.split("|")[0]==ii).reduce((s,k)=>s+cart[k],0);
@@ -215,8 +216,8 @@ function renderHome(){
  ["Menu","Search","Cart","Waiter"].forEach(k=>$("tn"+k).textContent=t["n"+k]);
  $("promos").innerHTML=PROMOS.map((p,pi)=>{const it=p.find?MENU.items.find(x=>x.n==p.find):null;const L=p[lang];
    if(p.main)return `<div class="promo main" onclick="promo(${pi})"><div class="pt"><div class="big">${L[0]}</div><div class="sm">${L[1]}</div><span class="go">${L[2]}</span></div><i class="ph-fill ph-ice-cream bigic"></i></div>`;
-   return `<div class="promo" onclick="promo(${pi})">${it&&it.i?`<img class="bgimg" src="${img(it)}" alt="">`:""}<div class="shade"></div><div class="pt"><div class="big">${L[0]}</div><div class="sm">${L[1]}</div><span class="go">${L[2]} · ${fmt(minP(it))}</span></div></div>`}).join("");
- $("cats").innerHTML=MENU.cats.map((c,ci)=>`<button class="cat${curCat==ci?" on":""}" onclick="pickCat(${ci})"><div class="ic">${CAT_IMG[ci]?`<img loading="lazy" src="${CAT_IMG[ci]}" alt="">`:ico(CAT_IC[ci])}</div><span>${cname(c,1)}</span></button>`).join("");
+   return `<div class="promo" onclick="promo(${pi})">${it&&it.i?`<img class="bgimg" src="${img(it)}" alt="" onerror="this.remove()">`:""}<div class="shade"></div><div class="pt"><div class="big">${L[0]}</div><div class="sm">${L[1]}</div><span class="go">${L[2]} · ${fmt(minP(it))}</span></div></div>`}).join("");
+ $("cats").innerHTML=MENU.cats.map((c,ci)=>`<button class="cat${curCat==ci?" on":""}" onclick="pickCat(${ci})"><div class="ic">${CAT_IMG[ci]?`<img loading="lazy" src="${CAT_IMG[ci]}" alt="" onerror="this.outerHTML=ico(CAT_IC[${ci}])">`:ico(CAT_IC[ci])}</div><span>${cname(c,1)}</span></button>`).join("");
  $("chiprow").innerHTML=`<button class="chip${curCat<0?" on":""}" onclick="pickCat(-1)">${t.all}</button>`+MENU.cats.map((c,ci)=>`<button class="chip${curCat==ci?" on":""}" onclick="pickCat(${ci})">${cname(c,1)}</button>`).join("");
  $("promoBlock").classList.toggle("hide",!!query);
  renderList();badge();
@@ -229,7 +230,7 @@ function renderList(){
   if(!its.length)return;any=true;
   h+=`<h4 class="cath" id="c${ci}">${cname(c)}</h4>`;
   its.forEach(([it,ii])=>{const n=cnt(ii);
-   h+=`<div class="it" onclick="openItem(${ii})">${phHTML(it,"thumb")}<div class="tx"><h3>${esc(iname(it))}</h3><div class="meta">${esc(lang=="ru"&&it.e!==it.n?it.e:(it.d||"").slice(0,60))}</div><div class="pr">${priceTxt(it)}</div></div><button class="add${n?" n":""}" aria-label="+" onclick="event.stopPropagation();quick(${ii})">${n||ico("plus")}</button></div>`});
+   h+=`<div class="it" onclick="openItem(${ii})">${phHTML(it,"thumb")}<div class="tx"><h3>${esc(iname(it))}</h3><div class="meta">${esc(lang=="ru"?(it.e!==it.n?it.e:(it.d||"").slice(0,60)):cname(MENU.cats[it.c],1))}</div><div class="pr">${priceTxt(it)}</div></div><button class="add${n?" n":""}" aria-label="+" onclick="event.stopPropagation();quick(${ii})">${n||ico("plus")}</button></div>`});
  });
  if(!any)h=`<div class="empty"><div class="e">${ico("magnifying-glass")}</div><h3>${t.notFound}</h3></div>`;
  else if(curCat<0&&!ql)h+=`<p class="note">${ico("pepper")} ${t.spice}</p>`;
@@ -249,7 +250,7 @@ let dItem=-1,dVar=0,dQty=1;
 function openItem(ii){dItem=ii;dVar=0;dQty=1;renderDetail();$("detail").classList.add("show");$("detail").scrollTop=0;history.pushState({p:"d"},"")}
 function renderDetail(){
  const t=T[lang],it=MENU.items[dItem];const pr=it.v.length?it.v[dVar][1]:it.p;
- let h=`<div style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="">`:`<div class="dnoimg">${ico(CAT_IC[it.c])}</div>`}<div class="dtop"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><button class="back" aria-label="cart" onclick="history.back();setTimeout(openCart,50)">${ico("shopping-bag")}</button></div></div>
+ let h=`<div style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="" onerror="this.outerHTML='<div class=dnoimg>'+ico(CAT_IC[${it.c}])+'</div>'">`:`<div class="dnoimg">${ico(CAT_IC[it.c])}</div>`}<div class="dtop"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><button class="back" aria-label="cart" onclick="history.back();setTimeout(openCart,50)">${ico("shopping-bag")}</button></div></div>
  <div class="dbody"><h1>${esc(iname(it))}</h1>${lang=="ru"&&it.e!==it.n?`<div class="en">${esc(it.e)}</div>`:""}
  <div class="dprice">${fmt(pr)}</div>${lang=="ru"&&it.d?`<p>${esc(it.d)}</p>`:""}`;
  if(it.v.length){h+=`<div class="lab">${t.choose}</div>`+it.v.map((v,vi)=>`<button class="vopt${vi==dVar?" on":""}" onclick="dVar=${vi};renderDetail()"><span>${esc(vname(v[0]))}</span><b>${fmt(v[1])}</b></button>`).join("")}
@@ -313,7 +314,7 @@ function closeSheet(){$("sheet").classList.remove("hide");$("sheet").classList.r
 $("sheet").onclick=e=>{if(e.target.id=="sheet")closeSheet()};
 function askTable(cb){const t=T[lang];openSheet(`<h3>${t.tableQ}</h3><input class="f" id="tIn2" inputmode="numeric" value="${esc(table)}" placeholder="${t.tableHint}"><button class="cta" style="margin-top:14px" id="tOk">${t.ok}</button>`);
  $("tOk").onclick=()=>{const v=$("tIn2").value.trim();if(!v)return;table=v;closeSheet();renderHome();cb&&cb()}}
-function allCats(){openSheet(`<h3>${T[lang].allCats}</h3><div class="allcats">`+MENU.cats.map((c,ci)=>`<button class="cat" onclick="closeSheet();pickCat(${ci})"><div class="ic">${CAT_IMG[ci]?`<img loading="lazy" src="${CAT_IMG[ci]}" alt="">`:ico(CAT_IC[ci])}</div><span>${cname(c,1)}</span></button>`).join("")+`</div>`)}
+function allCats(){openSheet(`<h3>${T[lang].allCats}</h3><div class="allcats">`+MENU.cats.map((c,ci)=>`<button class="cat" onclick="closeSheet();pickCat(${ci})"><div class="ic">${CAT_IMG[ci]?`<img loading="lazy" src="${CAT_IMG[ci]}" alt="" onerror="this.outerHTML=ico(CAT_IC[${ci}])">`:ico(CAT_IC[ci])}</div><span>${cname(c,1)}</span></button>`).join("")+`</div>`)}
 
 // nav
 function setNav(id){["nMenu","nSearch","nCart","nWaiter"].forEach(x=>$(x).classList.toggle("on",x==id))}
