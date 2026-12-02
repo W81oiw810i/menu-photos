@@ -84,7 +84,7 @@ button{font:inherit;color:inherit}
 .it{position:relative;flex-wrap:wrap}.mrow{display:flex;gap:16px;align-items:center}.more.wish{color:#f2c94c}.it.nopen .more.wish i{transform:rotate(180deg)}.more.wish.has:after{content:"";width:6px;height:6px;border-radius:50%;background:#f2c94c;margin-left:2px}
 .nsum[hidden]{display:none}.nsum{font-size:12px;color:#f2c94c;margin:-3px 0 6px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .npan{flex-basis:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease-out)}
-.it.nopen .npan{grid-template-rows:1fr}.npan>div{overflow:hidden;min-height:0}
+.it.nopen .npan,.cwish.open .npan{grid-template-rows:1fr}.cwish{margin:18px 0 4px}.cwish .more.wish{font-size:15px;margin:0}.cwish.open .more.wish i{transform:rotate(180deg)}.cwish .tags{padding-top:10px}.npan>div{overflow:hidden;min-height:0}
 .ntags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 8px}.ntags::-webkit-scrollbar{display:none}
 .ntag{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
 .ntag.on{background:#3a3115;border-color:#f2c94c;color:#f2c94c}
@@ -142,7 +142,7 @@ input.f,textarea.f{width:100%;background:var(--card);border:1.5px solid var(--li
 input.f:focus,textarea.f:focus{border-color:var(--acc)}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .tag{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
-.tag.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:700}
+.tag.on{border-color:#f2c94c;background:#3a3115;color:#f2c94c;font-weight:700}
 .err{color:var(--red);font-size:13px;margin-top:6px}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
 .empty{text-align:center;padding:60px 20px;color:var(--mut)}
@@ -234,7 +234,7 @@ try{lang=localStorage.getItem("sm_lang")||lang}catch(e){}
 const qs=new URLSearchParams(location.search);
 let table=qs.get("table")||qs.get("t")||"";
 const tableFromQR=!!table;
-let openD=new Set(),openN=new Set(),inote={},NOTES=[""];let cart={},tags=new Set(),cmt="",curCat=-1,query="";
+let cwOpen=false,openD=new Set(),openN=new Set(),inote={},NOTES=[""];let cart={},tags=new Set(),cmt="",curCat=-1,query="";
 let phone="";try{phone=localStorage.getItem("sm_phone")||""}catch(e){}
 const $=id=>document.getElementById(id);
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
@@ -321,13 +321,13 @@ function renderCart(){
   h+=`<div class="ci">${phHTML(it,"thumb")}<div class="tx"><h3>${esc(iname(it))}</h3><div class="meta">${v!==""?esc(vname(it.v[v][0])):(knote(k)?"":"&nbsp;")}</div>${knote(k)?`<div class="nsum">${esc(nTxt(knote(k),lang=="ru"?0:1))}</div>`:""}<div class="pr">${fmt(priceOf(k)*cart[k])}</div></div><div class="qty"><button aria-label="-" onclick="chg('${k}',-1)">${ico(cart[k]==1?"trash":"minus")}</button><span>${cart[k]}</span><button aria-label="+" onclick="chg('${k}',1)">${ico("plus")}</button></div></div>`});
  h+=`<div class="tot"><span>${t.total}</span><b>${fmt(sum())}</b></div>`;
  if(!tableFromQR)h+=`<div class="lab">${t.tableQ}</div><input class="f" id="tIn" inputmode="numeric" value="${esc(table)}" placeholder="${t.tableHint}" oninput="table=this.value.trim()">`;
- h+=`<div class="lab">${t.reqsAll}</div><div class="tags">`+TAGS.map((g,gi)=>`<button class="tag${tags.has(gi)?" on":""}" onclick="tg(${gi},this)">${lang=="ru"?g[0]:g[1]}</button>`).join("")+`</div>`;
+ h+=`<div class="cwish${cwOpen?" open":""}"><button class="more wish${tags.size?" has":""}" id="cwBtn" onclick="cwOpen=!cwOpen;this.parentNode.classList.toggle('open')">${t.reqsAll}${ico("caret-down")}</button><div class="npan"><div><div class="tags">`+TAGS.map((g,gi)=>`<button class="tag${tags.has(gi)?" on":""}" onclick="tg(${gi},this)">${lang=="ru"?g[0]:g[1]}</button>`).join("")+`</div></div></div></div>`;
  h+=`<div class="lab">${t.phone}</div><input class="f" id="ph" type="tel" inputmode="tel" value="${esc(phone)}" placeholder="${t.phoneHint}" oninput="phone=this.value">`;
  h+=`<div class="lab">${t.comment}</div><textarea class="f" id="cm" rows="2" placeholder="${t.commentHint}" oninput="cmt=this.value">${esc(cmt)}</textarea>`;
  h+=`<p class="note">${t.note}</p></div><div class="fbar"><button class="cta" id="sendBtn" onclick="send()"><i class="ph-fill ph-whatsapp-logo"></i> ${t.send}</button></div>`;
  const y=$("cartPage").scrollTop;$("cartPage").innerHTML=h;$("cartPage").scrollTop=y;
 }
-function tg(i,el){tags.has(i)?tags.delete(i):tags.add(i);el.classList.toggle("on")}
+function tg(i,el){tags.has(i)?tags.delete(i):tags.add(i);el.classList.toggle("on");const b=$("cwBtn");if(b)b.classList.toggle("has",tags.size>0)}
 
 // sending
 function normPhone(p){let d=(p||"").replace(/\D/g,"");if(!d)return"";if(d.startsWith("00"))d=d.slice(2);if(d.length<=10&&d.startsWith("0"))d="66"+d.slice(1);if(d.length==10&&d.startsWith("9"))d="7"+d;if(d.length==11&&d.startsWith("8"))d="7"+d.slice(1);return d}
