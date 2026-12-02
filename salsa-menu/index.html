@@ -79,8 +79,8 @@ button{font:inherit;color:inherit}
 .it.open .dwrap{grid-template-rows:1fr;opacity:1}
 .it .dwrap{flex-basis:100%}.it.open .dwrap>.desc{padding:10px 2px 4px;font-size:14px}
 .it .pr{color:var(--acc);font-weight:800;font-size:15px}
-.add{width:36px;height:36px;border-radius:var(--rc);border:0;background:var(--acc);color:var(--acc-ink);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;flex:none;align-self:flex-end}
-.add.n{font-size:15px}
+.add{position:relative;width:30px;height:30px;border-radius:9px;border:0;background:var(--acc);color:var(--acc-ink);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;flex:none;align-self:flex-end}
+.add::before{content:"";position:absolute;inset:-7px}.add i{font-size:17px}.add.n{font-size:14px;background:#f2c94c;color:#2a2205}
 .it{position:relative;flex-wrap:wrap;row-gap:0}.mrow{display:flex;gap:16px;align-items:center}.more.wish{color:#f2c94c}.it.nopen .more.wish i{transform:rotate(180deg)}.more.wish.has:after{content:"";width:6px;height:6px;border-radius:50%;background:#f2c94c;margin-left:2px}
 .nsum[hidden]{display:none}.nsum{font-size:12px;color:#f2c94c;margin:-3px 0 6px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .npan{flex-basis:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease-out)}
