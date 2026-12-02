@@ -26,7 +26,8 @@ button{font:inherit;color:inherit}
 .hd{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
 .brand{flex:1;min-width:0}
 .brand small{display:block;color:var(--mut);font-size:12px}
-.brand b{font-size:17px}
+.brand b{font-size:clamp(14px,4.4vw,17px);white-space:nowrap;display:block}
+.lsw{display:flex;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px;gap:2px}.lsw button{border:0;background:none;color:var(--mut);border-radius:999px;padding:5px 9px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.lsw button.on{background:var(--acc-soft);color:var(--acc)}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
 .pill.acc{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--rc);padding:11px 14px;margin:4px 0 16px}
@@ -165,7 +166,7 @@ input.f:focus,textarea.f:focus{border-color:var(--acc)}
 <div class="wrap" id="home">
  <div class="hd">
   <div class="brand"><small id="hello"></small><b>Salsa Mexicana</b></div>
-  <button class="pill" id="lang">EN</button>
+  <div class="lsw" id="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="ru">RU</button></div>
   <button class="pill acc" id="tblBtn"></button>
  </div>
  <label class="search"><i class="ph ph-magnifying-glass"></i><input id="q" type="search" autocomplete="off"></label>
@@ -270,7 +271,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 
 function renderHome(){
  const t=T[lang];
- $("hello").textContent=t.hello;$("lang").textContent=lang=="ru"?"EN":lang=="en"?"ไทย":"RU";document.documentElement.lang=lang;
+ $("hello").textContent=t.hello;$("lang").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.l==lang));document.documentElement.lang=lang;
  $("tblBtn").textContent=table?t.table+" "+table:t.pick;
  $("q").placeholder=t.search;$("tPromo").textContent=t.promo;$("tCats").textContent=t.cats;$("allCatsBtn").textContent=t.allCats;
  $("tWaiter").textContent=t.waiter;$("tWaiterS").textContent=t.waiterS;
@@ -398,7 +399,7 @@ $("nCart").onclick=openCart;
 $("nWaiter").onclick=waiter;$("waiterBtn").onclick=waiter;
 $("allCatsBtn").onclick=allCats;
 $("tblBtn").onclick=()=>{if(!tableFromQR)askTable()};
-$("lang").onclick=()=>{lang=lang=="ru"?"en":lang=="en"?"th":"ru";try{localStorage.setItem("sm_lang",lang)}catch(e){};renderHome()};
+$("lang").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.l==lang)return;lang=b.dataset.l;try{localStorage.setItem("sm_lang",lang)}catch(e){};renderHome()};
 $("q").oninput=e=>{query=e.target.value.trim();curCat=-1;renderHome()};
 addEventListener("popstate",()=>{if($("lb").classList.contains("show")){lbClose(1);return}hidePage($("detail"));hidePage($("cartPage"));setNav("nMenu")});
 CART_SVG=$("cartSvg").outerHTML.replace(' id="cartSvg"',"");
