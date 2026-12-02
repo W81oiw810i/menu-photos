@@ -87,7 +87,7 @@ h4.cath{font-size:18px;font-weight:700;margin:26px 0 12px;scroll-margin-top:64px
 .nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);cursor:pointer;position:relative;min-width:64px}
 .nav button.on{color:var(--acc)}
 .nav i{font-size:24px}
-.badge{position:absolute;top:-4px;right:12px;background:var(--acc);color:var(--acc-ink);font-style:normal;border-radius:10px;font-size:11px;font-weight:800;padding:1px 6px}
+.bagw{position:relative;width:24px;height:24px;display:block}.bagw svg{width:24px;height:24px;display:block}.bagw .bb{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transition:fill .25s,stroke .25s}.bagw .bh{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:stroke .25s}#nCart.full .bb{fill:#e5484d;stroke:#e5484d}#nCart.full .bh{stroke:#e5484d}.nav #nCart .badge{position:absolute;left:-4px;right:-4px;top:7.5px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 /* full-screen pages */
 .page{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none}
 .page.show{display:block}
@@ -177,7 +177,7 @@ input.f:focus,textarea.f:focus{border-color:var(--acc)}
 <div class="nav"><div class="in">
  <button id="nMenu" class="on"><i class="ph-fill ph-house"></i><span id="tnMenu"></span></button>
  <button id="nSearch"><i class="ph ph-magnifying-glass"></i><span id="tnSearch"></span></button>
- <button id="nCart"><i class="ph ph-shopping-bag"></i><span id="tnCart"></span><i class="badge hide" id="badge"></i></button>
+ <button id="nCart"><span class="bagw"><svg viewBox="0 0 26 26" aria-hidden="true"><path class="bh" d="M9 8V7a4 4 0 0 1 8 0v1"/><path class="bb" d="M5 8.5h16l-1 14H6z"/></svg><i class="badge hide" id="badge"></i></span><span id="tnCart"></span></button>
  <button id="nWaiter"><i class="ph ph-bell-simple"></i><span id="tnWaiter"></span></button>
 </div></div>
 
@@ -265,8 +265,8 @@ function promo(pi){const p=PROMOS[pi];if(!p.find){openSheet(`<h3>${p[lang][0].re
 function quick(ii){const it=MENU.items[ii];if(it.v.length){openItem(ii);return}chg(ii+"|",1)}
 function chg(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];renderList();badge();if($("cartPage").classList.contains("show"))renderCart()}
 let lastN=0;
-function badge(){const n=Object.values(cart).reduce((a,b)=>a+b,0),b=$("badge");b.textContent=n;b.classList.toggle("hide",!n);
- if(n>lastN&&!RM.matches)b.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:300,easing:EO});lastN=n}
+function badge(){const n=Object.values(cart).reduce((a,b)=>a+b,0),b=$("badge");b.textContent=n;b.classList.toggle("hide",!n);$("nCart").classList.toggle("full",!!n);
+ b.style.fontSize=n>99?"9px":n>9?"10px":"";if(n>lastN&&!RM.matches)b.parentNode.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:300,easing:EO});lastN=n}
 function sum(){return Object.keys(cart).reduce((s,k)=>s+priceOf(k)*cart[k],0)}
 function priceOf(k){const[i,v]=k.split("|");const it=MENU.items[i];return v!==""?it.v[v][1]:it.p}
 
