@@ -52,12 +52,12 @@ button{font:inherit;color:inherit}
 .promo.main .go{color:var(--acc-ink);text-decoration:underline}
 .promo .bigic{font-size:84px;color:var(--acc-ink);opacity:.9;flex:none}
 /* categories */
-.cats{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
-.cat{flex:none;width:72px;text-align:center;cursor:pointer;background:none;border:0;padding:0}
+.cats{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.cat{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;cursor:pointer;background:none;border:0;padding:0}
 .cat .ic{width:62px;height:62px;margin:0 auto 6px;border-radius:var(--r);background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--acc);overflow:hidden}
-.cat .ic img{width:100%;height:100%;object-fit:cover}
+.cat .ic img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
 .cat.on .ic{border-color:var(--acc);background:var(--acc-soft)}
-.cat span{font-size:11px;color:var(--mut);display:block;line-height:1.2}
+.cat span{font-size:11px;color:var(--mut);display:block;line-height:1.25;min-height:2.5em}
 .cat.on span{color:var(--acc);font-weight:700}
 .chiprow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -16px;padding:10px 16px}
 .chip{flex:none;border:1px solid var(--line);color:var(--tx);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -143,7 +143,8 @@ input.f:focus,textarea.f:focus{border-color:var(--acc)}
 .sheet.show{display:flex}
 .sheet .box{max-height:85vh;overflow-y:auto;background:var(--card);width:100%;max-width:560px;border-radius:var(--r) var(--r) 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 12px}
-.allcats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:4px 0 20px}
+.allcats{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;gap:14px 8px;padding:4px 0 20px}
+.allcats .cat{width:auto}
 .hide{display:none!important}
 </style></head><body>
 
@@ -187,7 +188,8 @@ const CAT_RU_SHORT={"Мексиканские закуски":"Закуски","
 const CAT_IC=["pepper","bowl-food","pepper","hamburger","cooking-pot","bowl-food","bowl-food","bowl-food","bowl-steam","bowl-steam","cooking-pot","bowl-steam","fish","fish-simple","bowl-food","martini","martini","brandy","brandy","wine","beer-bottle","coffee","orange-slice","drop"];
 function imgFail(el,c){const d=document.createElement("div");d.className=el.className;d.innerHTML=ico(CAT_IC[c]||"fork-knife");el.replaceWith(d)}
 const ico=(n,f)=>`<i class="ph${f?"-fill":""} ph-${n}"></i>`;
-const CAT_IMG=MENU.cats.map((c,ci)=>{const it=MENU.items.find(x=>x.c==ci&&x.i);return it?CONFIG.img+it.i:""});
+const CAT_PICK={"Тако, буррито, фахитас":"Тако Трес"};
+const CAT_IMG=MENU.cats.map((c,ci)=>{const it=MENU.items.find(x=>x.c==ci&&x.i&&(!CAT_PICK[c]||x.n==CAT_PICK[c]));return it?CONFIG.img+it.i:""});
 const V_EN={"Курица":"Chicken","Свинина":"Pork","Говядина":"Beef","Креветки":"Shrimp","Кальмар":"Squid","Морепродукты":"Seafood","Овощи":"Veggie","Стейк":"Steak","Утка":"Duck","Рыба":"Fish","Краб":"Crab","Бокал":"Glass","Кувшин":"Pitcher","Маленькое":"Small","Большое":"Large","Маленькая":"Small","Большая":"Large","Средний":"Medium","Большой":"Large","Классика":"Classic","Сыр и халапеньо":"Cheese & jalapeno","С креветками":"Shrimp","С морепродуктами":"Seafood","Чизбургер":"Cheeseburger","Блю-чиз + сыр":"Blue cheese","Бекон + сыр":"Bacon & cheese","Авокадо + сыр":"Avocado & cheese","Гуакамоле":"Guacamole","Приготовь свой гуакамоле":"Make your own guacamole","250 г":"250 g","500 г":"500 g"};
 const V_TH={"Курица":"ไก่","Свинина":"หมู","Говядина":"เนื้อ","Креветки":"กุ้ง","Кальмар":"ปลาหมึก","Морепродукты":"ทะเลรวม","Овощи":"ผัก","Стейк":"สเต็ก","Утка":"เป็ด","Рыба":"ปลา","Краб":"ปู","Бокал":"แก้ว","Кувшин":"เหยือก","Маленькое":"เล็ก","Маленькая":"เล็ก","Большое":"ใหญ่","Большая":"ใหญ่","Большой":"ใหญ่","Средний":"กลาง","С креветками":"กุ้ง","С морепродуктами":"ทะเลรวม"};
 const TAGS=[["Не остро","Not spicy","ไม่เผ็ด"],["Слегка остро","Mild","เผ็ดน้อย"],["Средне остро","Medium spicy","เผ็ดกลาง"],["Остро","Hot","เผ็ดมาก"],["Очень остро","Very hot","เผ็ดที่สุด"],["Без льда","No ice","ไม่ใส่น้ำแข็ง"],["Без кинзы","No coriander","ไม่ใส่ผักชี"],["Без лука","No onion","ไม่ใส่หัวหอม"],["Без арахиса","No peanuts","ไม่ใส่ถั่วลิสง"],["Без сахара","No sugar","ไม่ใส่น้ำตาล"],["Аллергия на морепродукты","Seafood allergy","แพ้อาหารทะเล"],["Подать всё сразу","Serve all together","เสิร์ฟพร้อมกันทั้งหมด"],["Детский стульчик","Baby chair","ขอเก้าอี้เด็ก"]];
