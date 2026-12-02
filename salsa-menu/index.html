@@ -121,7 +121,7 @@ h4.cath{font-size:18px;font-weight:700;margin:26px 0 12px;scroll-margin-top:64px
 .vopt{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--rc);padding:13px 14px;margin-bottom:8px;cursor:pointer;font-size:15px}
 .vopt.on{border-color:var(--acc);background:var(--acc-soft)}
 .vopt b{color:var(--acc)}
-.stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0}
+.qrow{display:flex;align-items:center;justify-content:space-between;margin:18px 0}.qrow .stepper{margin:0}.qrow .back{width:48px;height:48px}.qrow .dcart{width:auto;min-width:48px}.stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0}
 .stepper button{width:44px;height:44px;border-radius:var(--rc);border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
 .stepper span{font-size:20px;font-weight:800;min-width:24px;text-align:center}
 .fbar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
@@ -312,12 +312,12 @@ let dItem=-1,dVar=0,dQty=1;
 function openItem(ii){dWish=false;dItem=ii;dVar=0;dQty=1;renderDetail();$("detail").scrollTop=0;showPage($("detail"));history.pushState({p:"d"},"")}
 function renderDetail(){
  const t=T[lang],it=MENU.items[dItem];const pr=it.v.length?it.v[dVar][1]:it.p;
- let h=`<div class="dhero" style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="" onerror="this.outerHTML='<div class=dnoimg>'+csvg(${it.c})+'</div>'">`:`<div class="dnoimg">${csvg(it.c)}</div>`}<div class="dtop"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><button class="back dcart${cartN()?" full":""}" aria-label="cart" onclick="history.back();setTimeout(openCart,50)"><span class="bagw">${CART_SVG}<i class="badge${cartN()?"":" hide"}">${cartN()||""}</i></span></button></div></div>
+ let h=`<div class="dhero" style="position:relative">${it.i?`<img class="dimg" src="${img(it)}" alt="" onerror="this.outerHTML='<div class=dnoimg>'+csvg(${it.c})+'</div>'">`:`<div class="dnoimg">${csvg(it.c)}</div>`}</div>
  <div class="dbody"><h1>${esc(iname(it))}</h1>${lang=="ru"&&it.e!==it.n?`<div class="en">${esc(it.e)}</div>`:""}
  <div class="dprice">${fmt(pr)}</div>${lang=="ru"&&it.d?`<p>${esc(it.d)}</p>`:""}`;
  if(it.v.length){h+=`<div class="lab">${t.choose}</div>`+it.v.map((v,vi)=>`<button class="vopt${vi==dVar?" on":""}" onclick="dVar=${vi};renderDetail()"><span>${esc(vname(v[0]))}</span><b>${fmt(v[1])}</b></button>`).join("")}
  const dn=inote[dItem];h+=`<div class="dwish${dWish?" nopen":""}"><div class="nsum"${nhas(dItem)?"":" hidden"}>${esc(nTxt(dn,lang=="ru"?0:1))}</div><button class="more wish${nhas(dItem)?" has":""}" onclick="dWish=!dWish;this.parentNode.classList.toggle('nopen')">${t.wishS}${ico("caret-down")}</button><div class="npan"><div><div class="ntags">${nset(dItem).map(ti=>chip(ti,(dn||{t:[]}).t,"ntag",`ntag(${dItem},${ti},this)`)).join("")}</div><div class="nrow"><input class="nin" maxlength="120" placeholder="${t.wishHint}" value="${esc((dn||{c:""}).c)}" oninput="ntxt(${dItem},this)" onkeydown="if(event.key=='Enter'){this.blur();dWish=false;this.closest('.dwish').classList.remove('nopen')}"><button class="nok" onclick="dWish=false;this.closest('.dwish').classList.remove('nopen')">${t.ok}</button></div></div></div></div>`;
- h+=`<div class="lab">${t.qty}</div><div class="stepper"><button aria-label="-" onclick="dQty=Math.max(1,dQty-1);renderDetail()">${ico("minus")}</button><span>${dQty}</span><button aria-label="+" onclick="dQty++;renderDetail()">${ico("plus")}</button></div></div>
+ h+=`<div class="lab">${t.qty}</div><div class="qrow"><button class="back" aria-label="back" onclick="history.back()">${ico("caret-left")}</button><div class="stepper"><button aria-label="-" onclick="dQty=Math.max(1,dQty-1);renderDetail()">${ico("minus")}</button><span>${dQty}</span><button aria-label="+" onclick="dQty++;renderDetail()">${ico("plus")}</button></div><button class="back dcart${cartN()?" full":""}" aria-label="cart" onclick="history.back();setTimeout(openCart,50)"><span class="bagw">${CART_SVG}<i class="badge${cartN()?"":" hide"}">${cartN()||""}</i></span></button></div></div>
  <div class="fbar"><button class="cta" onclick="addDetail()">${ico("plus")} ${t.add} · ${fmt(pr*dQty)}</button></div>`;
  $("detail").innerHTML=h;
 }
