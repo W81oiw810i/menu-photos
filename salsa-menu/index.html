@@ -50,6 +50,7 @@ button{font:inherit;color:inherit}
 .promo .sm{font-size:13px;font-weight:500;color:var(--mut);margin-top:6px;max-width:220px}
 .promo .go{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--acc)}
 .promo.main .go{color:var(--acc-ink);text-decoration:underline}
+.promo .tagg{display:inline-block;margin-bottom:8px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;border-radius:6px;padding:3px 7px}.promo.gift .shade{background:linear-gradient(90deg,rgba(17,19,18,.96) 0%,rgba(17,19,18,.85) 45%,rgba(17,19,18,.1) 85%)}
 .promo .bigic{font-size:84px;color:var(--acc-ink);opacity:.9;flex:none}
 /* categories */
 .cats{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
@@ -196,8 +197,9 @@ const CAT_IMG=MENU.cats.map((c,ci)=>{const it=MENU.items.find(x=>x.c==ci&&x.i&&(
 const V_EN={"Курица":"Chicken","Свинина":"Pork","Говядина":"Beef","Креветки":"Shrimp","Кальмар":"Squid","Морепродукты":"Seafood","Овощи":"Veggie","Стейк":"Steak","Утка":"Duck","Рыба":"Fish","Краб":"Crab","Бокал":"Glass","Кувшин":"Pitcher","Маленькое":"Small","Большое":"Large","Маленькая":"Small","Большая":"Large","Средний":"Medium","Большой":"Large","Классика":"Classic","Сыр и халапеньо":"Cheese & jalapeno","С креветками":"Shrimp","С морепродуктами":"Seafood","Чизбургер":"Cheeseburger","Блю-чиз + сыр":"Blue cheese","Бекон + сыр":"Bacon & cheese","Авокадо + сыр":"Avocado & cheese","Гуакамоле":"Guacamole","Приготовь свой гуакамоле":"Make your own guacamole","250 г":"250 g","500 г":"500 g"};
 const V_TH={"Курица":"ไก่","Свинина":"หมู","Говядина":"เนื้อ","Креветки":"กุ้ง","Кальмар":"ปลาหมึก","Морепродукты":"ทะเลรวม","Овощи":"ผัก","Стейк":"สเต็ก","Утка":"เป็ด","Рыба":"ปลา","Краб":"ปู","Бокал":"แก้ว","Кувшин":"เหยือก","Маленькое":"เล็ก","Маленькая":"เล็ก","Большое":"ใหญ่","Большая":"ใหญ่","Большой":"ใหญ่","Средний":"กลาง","С креветками":"กุ้ง","С морепродуктами":"ทะเลรวม"};
 const TAGS=[["Не остро","Not spicy","ไม่เผ็ด"],["Слегка остро","Mild","เผ็ดน้อย"],["Средне остро","Medium spicy","เผ็ดกลาง"],["Остро","Hot","เผ็ดมาก"],["Очень остро","Very hot","เผ็ดที่สุด"],["Без льда","No ice","ไม่ใส่น้ำแข็ง"],["Без кинзы","No coriander","ไม่ใส่ผักชี"],["Без лука","No onion","ไม่ใส่หัวหอม"],["Без арахиса","No peanuts","ไม่ใส่ถั่วลิสง"],["Без сахара","No sugar","ไม่ใส่น้ำตาล"],["Аллергия на морепродукты","Seafood allergy","แพ้อาหารทะเล"],["Подать всё сразу","Serve all together","เสิร์ฟพร้อมกันทั้งหมด"],["Детский стульчик","Baby chair","ขอเก้าอี้เด็ก"]];
+const pimg=f=>CONFIG.img+f;
 const PROMOS=[
- {main:1,ru:["Мороженое в подарок","За отзыв о визите на Яндекс или Google Картах","Как получить"],en:["Free ice cream","For a review on Google or Yandex Maps","How to get it"]},
+ {main:1,img:"promo_icecream.jpg",ru:["Мороженое в подарок","За отзыв о визите на Яндекс или Google Картах","Как получить"],en:["Free ice cream","For a review on Google or Yandex Maps","How to get it"]},
  {ru:["Маргарита Том Ям","Фирменный коктейль в кокосе","Попробовать"],en:["Tom Yum Margarita","Signature cocktail in a coconut","Try it"],find:"Кокосовая маргарита Том Ям"},
  {ru:["Фахитас на сковороде","Хит мексиканской кухни","Заказать"],en:["Sizzling Fajitas","Our Mexican bestseller","Order"],find:"Фахитас на сковороде"},
  {ru:["Том Ям Кунг","Настоящий тайский суп с креветками","Заказать"],en:["Tom Yum Goong","Authentic Thai soup with shrimp","Order"],find:"Том Ям Кунг"}];
@@ -236,7 +238,7 @@ function renderHome(){
  $("tWaiter").textContent=t.waiter;$("tWaiterS").textContent=t.waiterS;
  ["Menu","Search","Cart","Waiter"].forEach(k=>$("tn"+k).textContent=t["n"+k]);
  $("promos").innerHTML=PROMOS.map((p,pi)=>{const it=p.find?MENU.items.find(x=>x.n==p.find):null;const L=p[lang];
-   if(p.main)return `<div class="promo main" onclick="promo(${pi})"><div class="pt"><div class="big">${L[0]}</div><div class="sm">${L[1]}</div><span class="go">${L[2]}</span></div><i class="ph-fill ph-ice-cream bigic"></i></div>`;
+   if(p.main)return `<div class="promo gift" onclick="promo(${pi})"><img class="bgimg" src="${pimg(p.img)}" alt="" onerror="this.remove()"><div class="shade"></div><div class="pt"><span class="tagg">${lang=="ru"?"Подарок":"Gift"}</span><div class="big">${L[0]}</div><div class="sm">${L[1]}</div><span class="go">${L[2]}</span></div></div>`;
    return `<div class="promo" onclick="promo(${pi})">${it&&it.i?`<img class="bgimg" src="${img(it)}" alt="" onerror="this.remove()">`:""}<div class="shade"></div><div class="pt"><div class="big">${L[0]}</div><div class="sm">${L[1]}</div><span class="go">${L[2]} · ${fmt(minP(it))}</span></div></div>`}).join("");
  $("cats").innerHTML=MENU.cats.map((c,ci)=>`<button class="cat${curCat==ci?" on":""}" onclick="pickCat(${ci})"><div class="ic">${csvg(ci)}</div><span>${cname(c,1)}</span></button>`).join("");
  $("chiprow").innerHTML=`<button class="chip${curCat<0?" on":""}" onclick="pickCat(-1)">${t.all}</button>`+MENU.cats.map((c,ci)=>`<button class="chip${curCat==ci?" on":""}" onclick="pickCat(${ci})">${cname(c,1)}</button>`).join("");
