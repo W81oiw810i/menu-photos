@@ -63,8 +63,14 @@ button{font:inherit;color:inherit}
 .it{display:flex;gap:12px;background:var(--card);border-radius:var(--r);padding:10px;margin-bottom:10px;cursor:pointer;align-items:center}
 .it .thumb{width:86px;height:86px;border-radius:var(--rc);object-fit:cover;flex:none;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--mut)}
 .it .tx{flex:1;min-width:0}
-.it h3{font-size:15px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it h3{font-size:15px;margin:0 0 3px;line-height:1.3}
 .it .meta{font-size:12px;color:var(--mut);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:2px 0;margin:-2px 0 6px;color:var(--acc);font-size:13px;font-weight:600}
+.more i{font-size:14px;transition:transform .2s}
+.it.open .more i{transform:rotate(180deg)}
+.it .desc{display:none;font-size:13px;line-height:1.45;color:#c9cfcb;margin:0 0 8px}
+.it.open .desc{display:block}
+.it.open{align-items:flex-start}
 .it .pr{color:var(--acc);font-weight:800;font-size:15px}
 .add{width:36px;height:36px;border-radius:var(--rc);border:0;background:var(--acc);color:var(--acc-ink);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;flex:none;align-self:flex-end}
 .add.n{font-size:15px}
@@ -186,14 +192,14 @@ const PROMOS=[
  {ru:["Маргарита Том Ям","Фирменный коктейль в кокосе","Попробовать"],en:["Tom Yum Margarita","Signature cocktail in a coconut","Try it"],find:"Кокосовая маргарита Том Ям"},
  {ru:["Фахитас на сковороде","Хит мексиканской кухни","Заказать"],en:["Sizzling Fajitas","Our Mexican bestseller","Order"],find:"Фахитас на сковороде"},
  {ru:["Том Ям Кунг","Настоящий тайский суп с креветками","Заказать"],en:["Tom Yum Goong","Authentic Thai soup with shrimp","Order"],find:"Том Ям Кунг"}];
-const T={ru:{hello:"Добро пожаловать в",table:"Стол",pick:"Стол?",promo:"Специальные предложения",cats:"Категории",all:"Все",allCats:"Все категории",search:"Найти блюдо или напиток",nMenu:"Меню",nSearch:"Поиск",nCart:"Заказ",nWaiter:"Официант",waiter:"Позвать официанта",waiterS:"Официант подойдёт к вашему столу",from:"от ",add:"Добавить в заказ",choose:"Выберите вариант",qty:"Количество",cart:"Мой заказ",empty:"Заказ пока пуст",emptyS:"Добавьте блюда из меню",toMenu:"Перейти в меню",total:"Итого",reqs:"Пожелания",phone:"Ваш номер WhatsApp",phoneHint:"+7 900 000 00 00",needPhone:"Укажите номер, чтобы мы могли с вами связаться",comment:"Комментарий",commentHint:"Например: соус отдельно",tableQ:"Номер вашего стола",tableHint:"Номер указан на табличке",ok:"Готово",needTable:"Укажите номер стола",send:"Отправить заказ в WhatsApp",note:"Откроется WhatsApp с готовым сообщением - нажмите «Отправить». Оплата у официанта.",notFound:"Ничего не нашли",spice:"Остроту выберите в «Пожеланиях» при оформлении"},
-en:{hello:"Welcome to",table:"Table",pick:"Table?",promo:"Special offers",cats:"Categories",all:"All",allCats:"All categories",search:"Search dishes or drinks",nMenu:"Menu",nSearch:"Search",nCart:"Order",nWaiter:"Waiter",waiter:"Call a waiter",waiterS:"A waiter will come to your table",from:"from ",add:"Add to order",choose:"Choose an option",qty:"Quantity",cart:"My order",empty:"Your order is empty",emptyS:"Add something from the menu",toMenu:"Go to menu",total:"Total",reqs:"Requests",phone:"Your WhatsApp number",phoneHint:"+44 7000 000000",needPhone:"Enter your number so we can contact you",comment:"Comment",commentHint:"e.g. sauce on the side",tableQ:"Your table number",tableHint:"The number is on the table sign",ok:"Done",needTable:"Enter your table number",send:"Send order via WhatsApp",note:"WhatsApp will open with a ready message - tap Send. You pay the waiter.",notFound:"Nothing found",spice:"Choose spice level in Requests at checkout"}};
+const T={ru:{hello:"Добро пожаловать в",desc:"Описание",table:"Стол",pick:"Стол?",promo:"Специальные предложения",cats:"Категории",all:"Все",allCats:"Все категории",search:"Найти блюдо или напиток",nMenu:"Меню",nSearch:"Поиск",nCart:"Заказ",nWaiter:"Официант",waiter:"Позвать официанта",waiterS:"Официант подойдёт к вашему столу",from:"от ",add:"Добавить в заказ",choose:"Выберите вариант",qty:"Количество",cart:"Мой заказ",empty:"Заказ пока пуст",emptyS:"Добавьте блюда из меню",toMenu:"Перейти в меню",total:"Итого",reqs:"Пожелания",phone:"Ваш номер WhatsApp",phoneHint:"+7 900 000 00 00",needPhone:"Укажите номер, чтобы мы могли с вами связаться",comment:"Комментарий",commentHint:"Например: соус отдельно",tableQ:"Номер вашего стола",tableHint:"Номер указан на табличке",ok:"Готово",needTable:"Укажите номер стола",send:"Отправить заказ в WhatsApp",note:"Откроется WhatsApp с готовым сообщением - нажмите «Отправить». Оплата у официанта.",notFound:"Ничего не нашли",spice:"Остроту выберите в «Пожеланиях» при оформлении"},
+en:{hello:"Welcome to",desc:"Description",table:"Table",pick:"Table?",promo:"Special offers",cats:"Categories",all:"All",allCats:"All categories",search:"Search dishes or drinks",nMenu:"Menu",nSearch:"Search",nCart:"Order",nWaiter:"Waiter",waiter:"Call a waiter",waiterS:"A waiter will come to your table",from:"from ",add:"Add to order",choose:"Choose an option",qty:"Quantity",cart:"My order",empty:"Your order is empty",emptyS:"Add something from the menu",toMenu:"Go to menu",total:"Total",reqs:"Requests",phone:"Your WhatsApp number",phoneHint:"+44 7000 000000",needPhone:"Enter your number so we can contact you",comment:"Comment",commentHint:"e.g. sauce on the side",tableQ:"Your table number",tableHint:"The number is on the table sign",ok:"Done",needTable:"Enter your table number",send:"Send order via WhatsApp",note:"WhatsApp will open with a ready message - tap Send. You pay the waiter.",notFound:"Nothing found",spice:"Choose spice level in Requests at checkout"}};
 let lang=(navigator.language||"ru").startsWith("ru")?"ru":"en";
 try{lang=localStorage.getItem("sm_lang")||lang}catch(e){}
 const qs=new URLSearchParams(location.search);
 let table=qs.get("table")||qs.get("t")||"";
 const tableFromQR=!!table;
-let cart={},tags=new Set(),cmt="",curCat=-1,query="";
+let openD=new Set();let cart={},tags=new Set(),cmt="",curCat=-1,query="";
 let phone="";try{phone=localStorage.getItem("sm_phone")||""}catch(e){}
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("ru-RU").replace(/[ ,]/g," ")+" "+CONFIG.currency;
@@ -230,12 +236,14 @@ function renderList(){
   if(!its.length)return;any=true;
   h+=`<h4 class="cath" id="c${ci}">${cname(c)}</h4>`;
   its.forEach(([it,ii])=>{const n=cnt(ii);
-   h+=`<div class="it" onclick="openItem(${ii})">${phHTML(it,"thumb")}<div class="tx"><h3>${esc(iname(it))}</h3><div class="meta">${esc(lang=="ru"?(it.e!==it.n?it.e:(it.d||"").slice(0,60)):cname(MENU.cats[it.c],1))}</div><div class="pr">${priceTxt(it)}</div></div><button class="add${n?" n":""}" aria-label="+" onclick="event.stopPropagation();quick(${ii})">${n||ico("plus")}</button></div>`});
+   const hasD=lang=="ru"&&it.d, op=openD.has(ii);
+   h+=`<div class="it${op?" open":""}" onclick="openItem(${ii})">${phHTML(it,"thumb")}<div class="tx"><h3>${esc(iname(it))}</h3><div class="meta">${esc(lang=="ru"?(it.e!==it.n?it.e:""):cname(MENU.cats[it.c],1))}</div>${hasD?`<button class="more" onclick="event.stopPropagation();togD(${ii},this)">${t.desc}${ico("caret-down")}</button><p class="desc">${esc(it.d)}</p>`:""}<div class="pr">${priceTxt(it)}</div></div><button class="add${n?" n":""}" aria-label="+" onclick="event.stopPropagation();quick(${ii})">${n||ico("plus")}</button></div>`});
  });
  if(!any)h=`<div class="empty"><div class="e">${ico("magnifying-glass")}</div><h3>${t.notFound}</h3></div>`;
  else if(curCat<0&&!ql)h+=`<p class="note">${ico("pepper")} ${t.spice}</p>`;
  $("list").innerHTML=h;
 }
+function togD(ii,el){openD.has(ii)?openD.delete(ii):openD.add(ii);el.closest(".it").classList.toggle("open")}
 function pickCat(ci){curCat=ci;renderHome();const el=ci>=0?$("chiprow"):null;if(el)el.scrollIntoView({behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"})}
 function promo(pi){const p=PROMOS[pi];if(!p.find){openSheet(`<h3>${p[lang][0].replace("<br>"," ")}</h3><p style="color:#cfcfcf">${lang=="ru"?"Оставьте отзыв о визите на Яндекс или Google Картах, покажите его официанту и получите мороженое в подарок.":"Leave a review on Google or Yandex Maps, show it to the waiter and get a free ice cream."}</p><button class="cta" onclick="closeSheet()">OK</button>`);return}
  const ii=MENU.items.findIndex(x=>x.n==p.find);if(ii>=0)openItem(ii)}
