@@ -102,7 +102,16 @@ h4.cath{font-size:18px;font-weight:700;margin:26px 0 12px;scroll-margin-top:64px
 .nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);cursor:pointer;position:relative;min-width:64px}
 .nav button.on{color:var(--acc)}
 .nav i{font-size:24px}
-.bagw{position:relative;width:30px;height:24px;display:block;margin:0 -3px}.bagw svg{width:30px;height:24px;display:block;overflow:visible}.bagw .bb{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s}.bagw .bw{fill:none;stroke:currentColor;stroke-width:1.7;transition:stroke .25s}.bagw .bc{fill:#e5484d;stroke:var(--bg);stroke-width:1.6;opacity:0;transform:scale(.4);transform-origin:16px 10.5px;transition:opacity .2s,transform .25s cubic-bezier(.23,1,.32,1)}#nCart.full .bb,#nCart.full .bw,.dcart.full .bb,.dcart.full .bw{stroke:#e5484d}#nCart.full .bc,.dcart.full .bc{opacity:1;transform:none}.dcart{width:auto;padding:0 10px}.dcart .bagw{margin:0}.dcart .badge{position:absolute;left:6px;width:20px;top:3.5px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums}.dcart .badge.hide{display:none}.nav #nCart .badge{position:absolute;left:6px;width:20px;top:3.5px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+/* From Uiverse.io by Julian956 - https://uiverse.io/Julian956/slippery-catfish-88
+   MIT License, Copyright (c) Julian956 (Julian Andres)
+   Adapted: scoped to .bagw, menu colours, count shown inside the bag when the cart is not empty */
+.bagw{position:relative;width:22px;height:27.5px;display:block}
+.bagw .icon-cart{width:22px;height:27.5px;display:block;overflow:visible;transition:transform .2s linear}
+.bagw .bb{fill:currentColor;transition:fill .2s linear}
+.bagw .bc{fill:#e5484d;opacity:0;transform:scale(.4);transform-origin:12px 18px;transition:opacity .2s linear,transform .2s linear}
+#nCart:hover .icon-cart,.dcart:hover .icon-cart,#nCart:active .icon-cart,.dcart:active .icon-cart{transform:scale(1.2)}
+#nCart.full .bb,.dcart.full .bb{fill:#e5484d}
+#nCart.full .bc,.dcart.full .bc{opacity:1;transform:none}.dcart{width:auto;padding:0 10px}.dcart .bagw{margin:0}.dcart .badge{position:absolute;left:-4px;width:30px;top:11px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums}.dcart .badge.hide{display:none}.nav #nCart .badge{position:absolute;left:-4px;width:30px;top:11px;text-align:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:14px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 /* full-screen pages */
 .page{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none}
 .page.show{display:block}
@@ -193,7 +202,7 @@ input.f:focus,textarea.f:focus{border-color:var(--acc)}
 <div class="nav"><div class="in">
  <button id="nMenu" class="on"><i class="ph-fill ph-house"></i><span id="tnMenu"></span></button>
  <button id="nSearch"><i class="ph ph-magnifying-glass"></i><span id="tnSearch"></span></button>
- <button id="nCart"><span class="bagw"><svg viewBox="0 0 30 24" aria-hidden="true" id="cartSvg"><path class="bb" d="M1.5 3.5h3.2l3.3 12.5h14.2l3.3-10H6"/><circle class="bw" cx="10.5" cy="20.3" r="1.9"/><circle class="bw" cx="20.5" cy="20.3" r="1.9"/><circle class="bc" cx="16" cy="10.5" r="7.8"/></svg><i class="badge hide" id="badge"></i></span><span id="tnCart"></span></button>
+ <button id="nCart"><span class="bagw"><!-- From Uiverse.io by Julian956 - https://uiverse.io/Julian956/slippery-catfish-88 | MIT License, Copyright (c) Julian956 (Julian Andres) --><svg class="icon-cart" viewBox="0 0 24.38 30.52" aria-hidden="true" id="cartSvg"><rect class="bc" x="2.6" y="8.6" width="19.2" height="19.6" rx="3.2"/><path class="bb" transform="translate(-3.62 -0.85)" d="M28,27.3,26.24,7.51a.75.75,0,0,0-.76-.69h-3.7a6,6,0,0,0-12,0H6.13a.76.76,0,0,0-.76.69L3.62,27.3v.07a4.29,4.29,0,0,0,4.52,4H23.48a4.29,4.29,0,0,0,4.52-4ZM15.81,2.37a4.47,4.47,0,0,1,4.46,4.45H11.35a4.47,4.47,0,0,1,4.46-4.45Zm7.67,27.48H8.13a2.79,2.79,0,0,1-3-2.45L6.83,8.34h3V11a.76.76,0,0,0,1.52,0V8.34h8.92V11a.76.76,0,0,0,1.52,0V8.34h3L26.48,27.4a2.79,2.79,0,0,1-3,2.44Zm0,0"/></svg><i class="badge hide" id="badge"></i></span><span id="tnCart"></span></button>
  <button id="nWaiter"><i class="ph ph-bell-simple"></i><span id="tnWaiter"></span></button>
 </div></div>
 
