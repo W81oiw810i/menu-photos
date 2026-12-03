@@ -378,8 +378,11 @@ async function send(){
  let th=`ออเดอร์ - โต๊ะ ${table}\n`+thItems.join("\n\n")+`\n\nรวม: ${fmt(sum())}`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh}`+(cmTh!==cm?" (แปลอัตโนมัติ)":"");
  const ruItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+it.v[v][0]+")":"";let l=`${n+1}. ${it.n}${vv}\n× ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,0)}`;return l});
  let ru=`Ваш Заказ - Стол ${table}\n`+ruItems.join("\n\n")+`\n\nИтого: ${fmt(sum())}`;if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;if(cm)ru+=`\nКомментарий: ${cm}`;
+ const enItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,1)}`;return l});
+ let en=`Your Order - Table ${table}\n`+enItems.join("\n\n")+`\n\nTotal: ${fmt(sum())}`;if(tg_.length)en+=`\n⚠️ ${tg_.map(i=>TAGS[i][1]).join(", ")}`;if(cm)en+=`\nComment: ${cm}`;
+ const guest=lang=="ru"?ru:lang=="en"?en:"";
  const d=normPhone(phone);
- wa(ru+"\n\n"+SEP+"\n\n"+th+"\n\nทักลูกค้า\nhttps://wa.me/"+d);
+ wa((guest?guest+"\n\n"+SEP+"\n\n":"")+th+"\n\nทักลูกค้า\nhttps://wa.me/"+d);
 }
 function waiter(){if(!table){askTable(waiter);return}wa(`🙋 โต๊ะ ${table}: กรุณาเรียกพนักงาน\n🙋 Стол ${table}: позовите, пожалуйста, официанта`+phoneLines())}
 
