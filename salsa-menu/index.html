@@ -375,11 +375,11 @@ async function send(){
  if(btn)btn.disabled=false;
  const SEP="- - - - - - - - - -";
  const thItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_TH[it.v[v][0]]||V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${[...nt.t.slice().sort((a,b)=>sk(a)-sk(b)).map(i=>TAGS[i][2]),...(nt.c?[NT[k]+(NT[k]!==nt.c?" (แปลอัตโนมัติ)":"")]:[])].join(", ")}`;return l});
- let th=`ออเดอร์ - โต๊ะ ${table}\n`+thItems.join("\n\n")+`\n\n*รวม: ${fmt(sum())}*`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh}`+(cmTh!==cm?" (แปลอัตโนมัติ)":"");
+ let th=`ออเดอร์ - โต๊ะ ${table}\n`+thItems.join("\n\n")+`\n\nรวม: ${fmt(sum())}`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh}`+(cmTh!==cm?" (แปลอัตโนมัติ)":"");
  const ruItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+it.v[v][0]+")":"";let l=`${n+1}. ${it.n}${vv}\n× ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,0)}`;return l});
- let ru=`Заказ - Стол ${table}\n`+ruItems.join("\n\n")+`\n\n*Итого: ${fmt(sum())}*`;if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;if(cm)ru+=`\nКомментарий: ${cm}`;
+ let ru=`Ваш Заказ - Стол ${table}\n`+ruItems.join("\n\n")+`\n\nИтого: ${fmt(sum())}`;if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;if(cm)ru+=`\nКомментарий: ${cm}`;
  const d=normPhone(phone);
- wa(th+"\n"+SEP+"\n"+ru+"\n"+SEP+"\nทักลูกค้า / Написать\nhttps://wa.me/"+d);
+ wa(ru+"\n\n"+SEP+"\n\n"+th+"\n\nทักลูกค้า\nhttps://wa.me/"+d);
 }
 function waiter(){if(!table){askTable(waiter);return}wa(`🙋 โต๊ะ ${table}: กรุณาเรียกพนักงาน\n🙋 Стол ${table}: позовите, пожалуйста, официанта`+phoneLines())}
 
