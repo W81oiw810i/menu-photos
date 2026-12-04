@@ -377,7 +377,7 @@ function cTag(ti,el){cedit.t=applyTag(cedit.t,ti);paint(el.parentNode,cedit.t);c
 function cSum(el){const sm=el.closest(".ci").querySelector(".nsum"),tx=nTxt(cedit,TL());sm.textContent=tx;sm.hidden=!tx}
 function cSave(quiet){if(!cedit)return;const k=cedit.k,q=cart[k];const[i,v]=k.split("|");const nk=i+"|"+v+"|"+nidOf(cedit);cedit=null;if(q&&nk!==k){const o={};Object.keys(cart).forEach(x=>{if(x==k)o[nk]=(o[nk]||0)+q;else o[x]=(o[x]||0)+cart[x]});cart=o}if(!quiet)renderCart()}
 function lbOpen(i){const it=MENU.items[i];$("lbImg").src=img(it);$("lbCap").textContent=iname(it);const l=$("lb");l.classList.add("show");if(!RM.matches)$("lbImg").animate([{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"scale(1)"}],{duration:260,easing:ED});history.pushState({lb:1},"")}
-function lbClose(fromPop){const l=$("lb");if(!l.classList.contains("show"))return;l.classList.remove("show");if(!fromPop)history.back()}
+function lbClose(fromPop){const l=$("lb");if(!l.classList.contains("show"))return;if(!fromPop){history.back();return}l.classList.remove("show")}
 function tg(i,el){tags=new Set(applyTag([...tags],i));paint(el.parentNode,[...tags]);const b=$("cwBtn");if(b)b.classList.toggle("has",tags.size>0)}
 
 // sending
