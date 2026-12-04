@@ -677,7 +677,10 @@ const _fyPick=pickCat;pickCat=function(ci){_fyPick(ci);fyRise($("list"),8)};
 
 let selC=new Set(),cbxHi=-1;
 const CHK='<svg class="cbx-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.252 12.7 10.2 18.63 18.748 5.37"/></svg>';
-function cbxO(o){const p=$("cbxPop");p.classList.toggle("open",o);$("q").setAttribute("aria-expanded",o);$("cbx").classList.toggle("open",o);if(o)cbxL()}
+function cbxO(o){const p=$("cbxPop");const was=p.classList.contains("open");p.classList.toggle("open",o);$("q").setAttribute("aria-expanded",o);$("cbx").classList.toggle("open",o);if(o){cbxL();if(!was){cbxTop();setTimeout(cbxTop,120);setTimeout(cbxTop,450)}}}
+function cbxTop(){const c=$("cbx"),p=$("cbxPop");if(!p.classList.contains("open"))return;const y=c.getBoundingClientRect().top+scrollY-10;if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:"auto"});cbxFit()}
+function cbxFit(){const c=$("cbx"),p=$("cbxPop"),vv=window.visualViewport;const vh=vv?vv.height:innerHeight;const top=c.getBoundingClientRect().bottom+8-(vv?vv.offsetTop:0);let lim=vh;const nv=document.querySelector(".nav");if(nv){const r=nv.getBoundingClientRect(),nt=r.top-(vv?vv.offsetTop:0);if(r.height&&nt>top&&nt<lim)lim=nt}p.style.maxHeight=Math.max(160,lim-top-10)+"px"}
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if($("cbxPop").classList.contains("open"))cbxFit()});
 function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").setAttribute("aria-label",t.findB);$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip g-${GOF[ci]}">${esc(cshort(ci))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
 function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
  const cs=MENU.cats.map((c,ci)=>ci).filter(ci=>!v||(MENU.cats[ci]+" "+(CAT_EN[MENU.cats[ci]]||"")+" "+(CAT_TH[MENU.cats[ci]]||"")+" "+GSHORT[ci].join(" ")+" "+GRP.find(g=>g.k==GOF[ci]).n.join(" ")).toLowerCase().includes(v));
