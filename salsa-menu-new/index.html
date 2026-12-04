@@ -314,6 +314,8 @@ button:focus{outline:none}button:focus:not(:focus-visible){box-shadow:revert-lay
 .cbx-gl{padding:8px 8px 4px}
 
 .cbx-c{text-align:left;padding:9px 10px}.cbx-c span{justify-content:flex-start}
+
+.cbx-go{width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.cbx-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -326,7 +328,7 @@ button:focus{outline:none}button:focus:not(:focus-visible){box-shadow:revert-lay
   <div class="sec-t"><h2 id="tPromo"></h2></div>
   <div class="promos" id="promos"></div>
   <!-- Search + category picker, adapted from the Combobox (multiple, chips) component; ported from React/Base UI to plain JS -->
-<div class="cbx" id="cbx"><div class="cbx-row"><div class="cbx-field" id="cbxF"><span id="cbxChips" class="cbx-chips"></span><input id="q" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cbxPop" aria-autocomplete="list"><i id="cbxClr" hidden></i></div><button class="cbx-go" id="cbxGo"></button></div><div class="cbx-pop" id="cbxPop" role="listbox" aria-multiselectable="true"></div></div>
+<div class="cbx" id="cbx"><div class="cbx-row"><div class="cbx-field" id="cbxF"><span id="cbxChips" class="cbx-chips"></span><input id="q" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cbxPop" aria-autocomplete="list"><i id="cbxClr" hidden></i></div><button class="cbx-go" id="cbxGo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg></button></div><div class="cbx-pop" id="cbxPop" role="listbox" aria-multiselectable="true"></div></div>
   <div class="cats" id="cats" hidden></div><h2 id="tCats" hidden></h2>
  </div>
  <div id="chiprow"></div>
@@ -577,7 +579,7 @@ const _fyPick=pickCat;pickCat=function(ci){_fyPick(ci);fyRise($("list"),8)};
 let selC=new Set(),cbxHi=-1;
 const CHK='<svg class="cbx-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.252 12.7 10.2 18.63 18.748 5.37"/></svg>';
 function cbxO(o){const p=$("cbxPop");p.classList.toggle("open",o);$("q").setAttribute("aria-expanded",o);$("cbx").classList.toggle("open",o);if(o)cbxL()}
-function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").textContent=t.findB;$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip">${esc(cname(MENU.cats[ci],1))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
+function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").setAttribute("aria-label",t.findB);$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip">${esc(cname(MENU.cats[ci],1))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
 function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
  const cs=MENU.cats.map((c,ci)=>ci).filter(ci=>!v||(MENU.cats[ci]+" "+(CAT_EN[MENU.cats[ci]]||"")+" "+(CAT_TH[MENU.cats[ci]]||"")).toLowerCase().includes(v));
  if(cs.length){h+=`<div class="cbx-grid">`+cs.map(ci=>`<div class="cbx-it cbx-c${selC.has(ci)?" sel":""}" role="option" aria-selected="${selC.has(ci)}" onmousedown="event.preventDefault()" onclick="cbxT(${ci})"><span>${esc(cname(MENU.cats[ci],1))}</span></div>`).join("")+`</div>`}
