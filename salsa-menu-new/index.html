@@ -544,10 +544,14 @@ function normPhone(p){let d=(p||"").replace(/\D/g,"");if(!d)return"";if(d.starts
 function phoneLines(){const d=normPhone(phone);if(!d)return"";return `\n\n📞 ลูกค้า / Клиент: +${d}\n💬 ทักลูกค้า / Написать клиенту: https://wa.me/${d}`}
 function wa(text){location.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(text)}
 const TRC={};
-function preTh(text){text=(text||"").trim();if(!text||/[\u0E00-\u0E7F]/.test(text))return null;if(!TRC[text])TRC[text]=(async()=>{for(let a=0;a<2;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),9000);
-  const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q="+encodeURIComponent(text),{signal:ctl.signal});
-  clearTimeout(tm);const j=await r.json();const o=j[0].map(x=>x[0]).join("").trim();if(o)return o}catch(e){}}delete TRC[text];return text})();return TRC[text]}
-async function toThai(text){text=(text||"").trim();if(!text)return"";return (await preTh(text))||text}
+function trFetch(u,pick){return new Promise((res,rej)=>{const ctl=new AbortController();const tm=setTimeout(()=>{ctl.abort();rej(0)},10000);fetch(u,{signal:ctl.signal}).then(r=>r.json()).then(j=>{clearTimeout(tm);const o=(pick(j)||"").trim();/[\u0E00-\u0E7F]/.test(o)?res(o):rej(0)}).catch(e=>{clearTimeout(tm);rej(e)})})}
+function preTh(text){text=(text||"").trim();if(!text||/[\u0E00-\u0E7F]/.test(text))return null;if(!TRC[text]){const q=encodeURIComponent(text),sl=/[\u0400-\u04FF]/.test(text)?"ru":"en";
+ TRC[text]=Promise.any([
+  trFetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q="+q,j=>j[0].map(x=>x[0]).join("")),
+  trFetch("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=th&q="+q,j=>Array.isArray(j[0])?j[0][0]:j[0]),
+  trFetch("https://api.mymemory.translated.net/get?langpair="+sl+"|th&q="+q,j=>j.responseData&&j.responseData.translatedText)
+ ]).catch(()=>{delete TRC[text];return null})}return TRC[text]}
+async function toThai(text){text=(text||"").trim();if(!text)return"";if(/[\u0E00-\u0E7F]/.test(text))return text;const o=await preTh(text);return o||null}
 let preT=0;document.addEventListener("input",e=>{const el=e.target;if(!el||!(el.id=="cm"||(el.classList&&el.classList.contains("nin"))))return;clearTimeout(preT);preT=setTimeout(()=>preTh(el.value),600)},true);
 function bad(el,msg){el.focus();el.style.borderColor="var(--red)";let e=el.nextElementSibling;if(!e||!e.classList||!e.classList.contains("err")){e=document.createElement("div");e.className="err";el.after(e)}e.textContent=msg}
 async function send(){
@@ -561,8 +565,8 @@ async function send(){
  const cmTh=await toThai(cm);const NT={};await Promise.all(ks.map(async k=>{const n=knote(k);if(n&&n.c)NT[k]=await toThai(n.c)}));
  if(btn){btn.disabled=false;btn.classList.remove("busy")}
  const SEP="- - - - - - - - - -";
- const thItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_TH[it.v[v][0]]||V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${[...nt.t.slice().sort((a,b)=>sk(a)-sk(b)).map(i=>TAGS[i][2]),...(nt.c?[NT[k]+(NT[k]!==nt.c?" (แปลอัตโนมัติ)":"")]:[])].join(", ")}`;return l});
- let th=`ออเดอร์ - โต๊ะ ${table}\n`+thItems.join("\n\n")+`\n\nรวม: ${fmt(sum())}`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh}`+(cmTh!==cm?" (แปลอัตโนมัติ)":"");
+ const thItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_TH[it.v[v][0]]||V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${[...nt.t.slice().sort((a,b)=>sk(a)-sk(b)).map(i=>TAGS[i][2]),...(nt.c?[NT[k]?NT[k]+(NT[k]!==nt.c?" (แปลอัตโนมัติ)":""):nt.c+" (แปลไม่สำเร็จ)"]:[])].join(", ")}`;return l});
+ let th=`ออเดอร์ - โต๊ะ ${table}\n`+thItems.join("\n\n")+`\n\nรวม: ${fmt(sum())}`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh||cm}`+(!cmTh?" (แปลไม่สำเร็จ)":cmTh!==cm?" (แปลอัตโนมัติ)":"");
  const ruItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+it.v[v][0]+")":"";let l=`${n+1}. ${it.n}${vv}\n× ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,0)}`;return l});
  let ru=`Ваш Заказ - Стол ${table}\n`+ruItems.join("\n\n")+`\n\nИтого: ${fmt(sum())}`;if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;if(cm)ru+=`\nКомментарий: ${cm}`;
  const enItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,1)}`;return l});
