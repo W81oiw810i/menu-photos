@@ -298,6 +298,20 @@ button:focus{outline:none}button:focus:not(:focus-visible){box-shadow:revert-lay
 #home{position:relative;z-index:7}
 
 .cbx-row{align-items:flex-start}.cbx-go{height:46px}.cbx-field{padding-right:4px}.cbx-field input{min-width:70px}
+
+.cbx-field{padding:4px 6px 4px 10px;min-height:44px;gap:4px}
+.cbx-go{height:44px}
+.cbx-chip{height:28px;font-size:13px;padding-left:10px}
+.cbx-chip button{padding:0 7px 0 4px}
+.cbx-field input{height:32px;min-width:60px}
+.cbx-pop{max-height:min(46vh,340px);padding:6px}
+.cbx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.cbx-it{display:block;padding:8px 10px;font-size:14px}
+.cbx-c{padding:9px 6px;text-align:center;font-size:13px;line-height:1.25;border-radius:12px}
+.cbx-c span{display:block;justify-content:center}
+.cbx-it.sel{background:#3a3115;color:#f2c94c;font-weight:700}
+.cbx-it.sel:hover{background:#4a3f1b}
+.cbx-gl{padding:8px 8px 4px}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -310,7 +324,7 @@ button:focus{outline:none}button:focus:not(:focus-visible){box-shadow:revert-lay
   <div class="sec-t"><h2 id="tPromo"></h2></div>
   <div class="promos" id="promos"></div>
   <!-- Search + category picker, adapted from the Combobox (multiple, chips) component; ported from React/Base UI to plain JS -->
-<div class="cbx" id="cbx"><div class="cbx-row"><div class="cbx-field" id="cbxF"><svg class="cbx-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="cbxChips" class="cbx-chips"></span><input id="q" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cbxPop" aria-autocomplete="list"><button class="cbx-ic" id="cbxClr" aria-label="clear" hidden><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><button class="cbx-ic" id="cbxTrg" aria-label="open"><svg viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></button></div><button class="cbx-go" id="cbxGo"></button></div><div class="cbx-pop" id="cbxPop" role="listbox" aria-multiselectable="true"></div></div>
+<div class="cbx" id="cbx"><div class="cbx-row"><div class="cbx-field" id="cbxF"><span id="cbxChips" class="cbx-chips"></span><input id="q" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cbxPop" aria-autocomplete="list"><i id="cbxClr" hidden></i></div><button class="cbx-go" id="cbxGo"></button></div><div class="cbx-pop" id="cbxPop" role="listbox" aria-multiselectable="true"></div></div>
   <div class="cats" id="cats" hidden></div><h2 id="tCats" hidden></h2>
  </div>
  <div id="chiprow"></div>
@@ -564,14 +578,14 @@ function cbxO(o){const p=$("cbxPop");p.classList.toggle("open",o);$("q").setAttr
 function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").textContent=t.findB;$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip">${esc(cname(MENU.cats[ci],1))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
 function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
  const cs=MENU.cats.map((c,ci)=>ci).filter(ci=>!v||(MENU.cats[ci]+" "+(CAT_EN[MENU.cats[ci]]||"")+" "+(CAT_TH[MENU.cats[ci]]||"")).toLowerCase().includes(v));
- if(cs.length){h+=`<div class="cbx-gl">${t.grpC}</div>`+cs.map(ci=>`<div class="cbx-it${selC.has(ci)?" sel":""}" role="option" aria-selected="${selC.has(ci)}" onmousedown="event.preventDefault()" onclick="cbxT(${ci})">${selC.has(ci)?CHK:"<i></i>"}<span>${esc(cname(MENU.cats[ci],1))}</span></div>`).join("")}
+ if(cs.length){h+=`<div class="cbx-grid">`+cs.map(ci=>`<div class="cbx-it cbx-c${selC.has(ci)?" sel":""}" role="option" aria-selected="${selC.has(ci)}" onmousedown="event.preventDefault()" onclick="cbxT(${ci})"><span>${esc(cname(MENU.cats[ci],1))}</span></div>`).join("")+`</div>`}
  if(v){const ds=MENU.items.map((it,ii)=>[it,ii]).filter(([it])=>(it.n+" "+it.e+" "+(it.t||"")).toLowerCase().includes(v)).slice(0,12);
-  if(ds.length){if(cs.length)h+='<div class="cbx-sep"></div>';h+=`<div class="cbx-gl">${t.grpD}</div>`+ds.map(([it,ii])=>`<div class="cbx-it" role="option" onmousedown="event.preventDefault()" onclick="cbxD(${ii})"><i></i><span>${esc(iname(it))}<small>${priceTxt(it)}</small></span></div>`).join("")}
+  if(ds.length){if(cs.length)h+='<div class="cbx-sep"></div>';h+=`<div class="cbx-gl">${t.grpD}</div>`+ds.map(([it,ii])=>`<div class="cbx-it" role="option" onmousedown="event.preventDefault()" onclick="cbxD(${ii})"><span>${esc(iname(it))}<small>${priceTxt(it)}</small></span></div>`).join("")}
   if(!cs.length&&!ds.length)h=`<div class="cbx-empty">${t.none}</div>`}
  $("cbxPop").innerHTML=h;cbxHi=-1}
 function cbxT(ci){selC.has(ci)?selC.delete(ci):selC.add(ci);curCat=-1;query="";$("q").value="";renderHome();$("q").focus()}
 function cbxD(ii){cbxO(false);$("q").blur();openItem(ii)}
-function cbxGo(){query=$("q").value.trim();cbxO(false);$("q").blur();curCat=-1;renderHome();setTimeout(()=>$("chiprow").scrollIntoView({behavior:RM.matches?"auto":"smooth"}),30);fyRise($("list"),8)}
+function cbxGo(){query=$("q").value.trim();if(query&&selC.size){const ql=query.toLowerCase();if(!MENU.items.some(it=>selC.has(it.c)&&(it.n+" "+it.e+" "+(it.t||"")).toLowerCase().includes(ql)))selC.clear()}cbxO(false);$("q").blur();curCat=-1;renderHome();setTimeout(()=>$("chiprow").scrollIntoView({behavior:RM.matches?"auto":"smooth"}),30);fyRise($("list"),8)}
 $("q").oninput=()=>{$("cbxClr").hidden=!(selC.size||$("q").value);cbxO(true)};
 $("q").onfocus=()=>cbxO(true);
 $("q").onkeydown=e=>{const its=[...$("cbxPop").querySelectorAll(".cbx-it")];
@@ -580,8 +594,8 @@ $("q").onkeydown=e=>{const its=[...$("cbxPop").querySelectorAll(".cbx-it")];
  else if(e.key=="Escape")cbxO(false);
  else if(e.key=="Backspace"&&!$("q").value&&selC.size){cbxT([...selC].pop())}};
 $("cbxF").onclick=e=>{if(!e.target.closest("button"))$("q").focus()};
-$("cbxTrg").onclick=e=>{e.stopPropagation();const o=!$("cbxPop").classList.contains("open");cbxO(o);if(o)$("q").focus()};
-$("cbxClr").onclick=e=>{e.stopPropagation();$("q").value="";selC.clear();query="";renderHome();$("q").focus()};
+if(0)$("cbxTrg").onclick=e=>{e.stopPropagation();const o=!$("cbxPop").classList.contains("open");cbxO(o);if(o)$("q").focus()};
+if(0)$("cbxClr").onclick=e=>{e.stopPropagation();$("q").value="";selC.clear();query="";renderHome();$("q").focus()};
 $("cbxGo").onclick=cbxGo;
 document.addEventListener("click",e=>{if(e.target.isConnected&&!e.target.closest(".cbx"))cbxO(false)});
 pickCat=function(ci){selC=new Set(ci>=0?[ci]:[]);curCat=-1;query="";$("q").value="";renderHome();if(ci>=0)$("chiprow").scrollIntoView({behavior:"smooth"});fyRise($("list"),8)};
