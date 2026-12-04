@@ -644,7 +644,10 @@ async function send(){
  const d=normPhone(phone);
  wa((guest?guest+"\n\n"+SEP+"\n\n":"")+th+"\n\nทักลูกค้า\nhttps://wa.me/"+d);
 }
-function waiter(){if(!table){askTable(waiter);return}wa(`🙋 โต๊ะ ${table}: กรุณาเรียกพนักงาน\n🙋 Стол ${table}: позовите, пожалуйста, официанта`+phoneLines())}
+function waiter(){if(!table){askTable(waiter);return}const d=normPhone(phone);
+ const th=`🙋 พนักงาน กรุณามาที่โต๊ะ #${table}`+(d?`\n\nทักลูกค้า\nhttps://wa.me/${d}`:"");
+ const g=lang=="ru"?`🙋 Официант, подойдите, пожалуйста, к моему столику #${table}`:lang=="en"?`🙋 Waiter, please come to my table #${table}`:"";
+ wa(g?g+"\n\n- - - - - - - - - -\n\n"+th:th)}
 
 // sheet & table
 function openSheet(h){$("sbox").innerHTML=h;$("sheet").classList.add("show");enter($("sheet"),{opacity:0},200,"ease");enter($("sbox"),{opacity:1,transform:"translateY(100%)"},300,ED)}
