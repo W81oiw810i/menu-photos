@@ -229,7 +229,7 @@ Rules:
 - You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
 - If the guest asks for a waiter or the bill, tell them to press the button below.
 - Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
-Answer ONLY with JSON: {"reply": string, "add": [{"i": number, "v": string|null, "q": number, "note": string}], "staff": string, "table": string}` },
+Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
       { type: "text", text: "MENU (index|category|English|Russian|Thai|price ฿ or variants|description):\n" + MENU_TXT, cache_control: { type: "ephemeral" } },
     ];
     const hist = (st.h || []).slice(-10);
@@ -239,12 +239,33 @@ Answer ONLY with JSON: {"reply": string, "add": [{"i": number, "v": string|null,
       const r = await fetch((this.env.ANTHROPIC_URL || "https://api.anthropic.com") + "/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": this.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model: this.env.AI_MODEL || "claude-haiku-5-5", max_tokens: 700, system: sys, messages: msgs }),
+        body: JSON.stringify({
+          model: this.env.AI_MODEL || "claude-haiku-5-5", max_tokens: 1024, system: sys, messages: msgs,
+          tools: [{
+            name: "respond", description: "Send the reply to the guest and optional actions.",
+            input_schema: {
+              type: "object",
+              properties: {
+                reply: { type: "string", description: "Message for the guest, plain text, 1-3 short sentences" },
+                add: { type: "array", description: "Items the guest wants to add (empty if none)", items: { type: "object", properties: { i: { type: "integer" }, v: { type: ["string", "null"] }, q: { type: "integer" }, note: { type: "string" } }, required: ["i", "q"] } },
+                staff: { type: "string", description: "Short Thai note for staff, empty if not needed" },
+                table: { type: "string", description: "Table number if the guest just told it, else empty" },
+              },
+              required: ["reply"],
+            },
+          }],
+          tool_choice: { type: "tool", name: "respond" },
+        }),
       });
       const j = await r.json();
-      const raw = (j.content || []).map((c) => c.text || "").join("");
-      const mm = raw.match(/\{[\s\S]*\}/);
-      out = mm ? JSON.parse(mm[0]) : { reply: raw };
+      const tu = (j.content || []).find((c) => c.type === "tool_use");
+      if (tu && tu.input) out = tu.input;
+      else {
+        const raw = (j.content || []).map((c) => c.text || "").join("");
+        const mm = raw.match(/\{[\s\S]*\}/);
+        try { out = mm ? JSON.parse(mm[0]) : null; } catch { out = null; }
+        if (!out && raw) out = { reply: raw.split("{")[0].trim() };
+      }
       if (!r.ok) console.log("ai error", JSON.stringify(j).slice(0, 500));
     } catch (e) { console.log("ai fail", e && e.stack); }
     if (!out || !out.reply) {
@@ -253,7 +274,7 @@ Answer ONLY with JSON: {"reply": string, "add": [{"i": number, "v": string|null,
       return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).free, reply_markup: this.guestKb(lang) });
     }
     if (out.table) st.table = String(out.table).replace(/\D/g, "").slice(0, 4) || st.table;
-    st.h = [...msgs, { role: "assistant", content: JSON.stringify(out) }].slice(-12);
+    st.h = [...msgs, { role: "assistant", content: String(out.reply) }].slice(-12);
     const k = await this.s.get("kitchen");
     if (out.staff && k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `❓ ${st.table ? "โต๊ะ " + esc(st.table) : "?"}: ${esc(out.staff)}\n💬 «${esc(text)}»\n👤 ${this.who(from, chat)}` });
     const add = (Array.isArray(out.add) ? out.add : []).map((a) => this.line(a)).filter(Boolean);
