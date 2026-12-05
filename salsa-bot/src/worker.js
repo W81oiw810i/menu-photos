@@ -228,7 +228,10 @@ Rules:
 - When the guest wants to order or add something, put it in "add" (menu index, variant name exactly as in the menu or null, quantity, optional note in Thai like "ไม่ใส่ผักชี") and in "reply" restate it with the price and ask to confirm with the button. Do not say it is already ordered.
 - You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
 - If the guest asks for a waiter or the bill, tell them to press the button below.
-- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
+RESTAURANT INFO (true facts you may use):
+- 🍨 FREE ICE CREAM FOR A REVIEW: the guest leaves a review on Google Maps or Yandex Maps, sends a screenshot of the review to this chat, then picks a flavour - vanilla, chocolate or strawberry - and staff bring it to the table. One per visit. Ice cream is not sold separately, it is only this gift. When asked, explain these steps and say the review buttons were/will be sent in this chat; the guest can send the screenshot here any time.
+- Specials: Frozen lime Margarita (with salted rim), Sizzling Fajitas (our Mexican bestseller), Tom Yum Goong (authentic Thai soup with shrimp).
+${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
 Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
       { type: "text", text: "MENU (index|category|English|Russian|Thai|price ฿ or variants|description):\n" + MENU_TXT, cache_control: { type: "ephemeral" } },
     ];
