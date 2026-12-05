@@ -15,6 +15,8 @@ IMG_BASE = "https://w81oiw810i.github.io/menu-photos/salsa/"
 BOT_USERNAME = "SalsaMexicanaBot"
 MENU_URL = "https://w81oiw810i.github.io/menu-photos/salsa-menu-bot/"
 # minutes after order (demo values; real: 25 and 70)
+# dessert upsell switched off (set UPSELL = "1" to enable)
+UPSELL = "0"
 DESSERT_MIN = "2"
 REVIEW_MIN = "4"
 # new visit after this many minutes since the first order (demo 10, real 180)

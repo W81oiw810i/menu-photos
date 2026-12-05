@@ -244,7 +244,7 @@ export class Store {
     const now = Date.now();
     if (!st.dessertPlanned) {
       st.dessertPlanned = 1; await this.s.put("u:" + chat, st);
-      await this.addTask({ at: now + Number(this.env.DESSERT_MIN || 25) * 6e4, type: "dessert", chat });
+      if (this.env.UPSELL === "1") await this.addTask({ at: now + Number(this.env.DESSERT_MIN || 25) * 6e4, type: "dessert", chat });
       await this.addTask({ at: now + Number(this.env.REVIEW_MIN || 70) * 6e4, type: "review", chat });
     }
   }
