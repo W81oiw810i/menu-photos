@@ -53,9 +53,9 @@ const L = {
 const T = (lang) => L[lang] || L.en;
 
 const DESSERTS = [
-  { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150 },
+  { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake.jpg" },
   { id: "d2", ru: "Банановый шейк", en: "Banana Milk Shake", th: "มิลค์เชคกล้วย", p: 150 },
-  { id: "d3", ru: "Мороженое", en: "Ice cream", th: "ไอศกรีม", p: 0 },
+  { id: "d3", ru: "Мороженое", en: "Ice cream", th: "ไอศกรีม", p: 0, img: "promo_icecream_v2.jpg" },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -251,6 +251,12 @@ export class Store {
     const lang = st.lang || "en", t = T(lang);
     const rows = DESSERTS.map((d) => [{ text: d[lang] + (d.p ? ` - ${d.p} ฿` : ""), callback_data: "d:" + d.id }]);
     rows.push([{ text: t.noThanks, callback_data: "d:no" }]);
+    const base = this.env.IMG_BASE || "";
+    const pics = DESSERTS.filter((d) => d.img && base).map((d) => ({ type: "photo", media: base + d.img, caption: d[lang] + (d.p ? ` - ${d.p} ฿` : "") }));
+    if (pics.length === 1) {
+      return tg(this.env, "sendPhoto", { chat_id: chat, photo: pics[0].media, caption: t.dessertQ, reply_markup: { inline_keyboard: rows } });
+    }
+    if (pics.length > 1) await tg(this.env, "sendMediaGroup", { chat_id: chat, media: pics.slice(0, 10) });
     await tg(this.env, "sendMessage", { chat_id: chat, text: t.dessertQ, reply_markup: { inline_keyboard: rows } });
   }
 
