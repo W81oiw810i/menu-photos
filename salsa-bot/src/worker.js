@@ -179,6 +179,10 @@ export class Store {
     const wm = start && start[1] && start[1].match(/^w(\d{1,4})(ru|en|th)?$/);
     if (wm) return this.callWaiter(chat, m.from, wm[1], wm[2] || lang);
     if (start && start[1]) return this.takeOrder(chat, m.from, start[1]);
+    if (/^\/reset/.test(text)) {
+      await this.s.delete("u:" + chat);
+      return tg(this.env, "sendMessage", { chat_id: chat, text: "🔄 Demo reset. Send a new order from the menu." });
+    }
     if (start || /^\/menu/.test(text)) {
       return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).hello, reply_markup: { inline_keyboard: [[{ text: T(lang).menuBtn, url: this.env.MENU_URL }]] } });
     }
@@ -206,6 +210,10 @@ export class Store {
     o.taken = chat; await this.s.put("o:" + id, o);
     const lang = o.lang;
     const st = (await this.s.get("u:" + chat)) || {};
+    // new visit -> allow dessert / review again
+    if (!st.visitAt || Date.now() - st.visitAt > Number(this.env.VISIT_GAP_MIN || 180) * 6e4) {
+      st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked;
+    }
     st.lang = lang; st.table = o.table; st.orders = (st.orders || 0) + 1;
     await this.s.put("u:" + chat, st);
 
