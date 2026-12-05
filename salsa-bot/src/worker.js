@@ -55,7 +55,6 @@ const T = (lang) => L[lang] || L.en;
 const DESSERTS = [
   { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake_v2.jpg" },
   { id: "d2", ru: "Банановый шейк", en: "Banana Milk Shake", th: "มิลค์เชคกล้วย", p: 150, img: "310_banana-milk-shake.jpg" },
-  { id: "d3", ru: "Мороженое", en: "Ice cream", th: "ไอศกรีม", p: 0, img: "dessert_icecream.jpg" },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
