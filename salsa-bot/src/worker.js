@@ -1,7 +1,9 @@
 // Salsa Mexicana - Telegram order bot (demo)
 // Flow: menu -> POST /order -> t.me/<bot>?start=<id> -> guest confirmation + kitchen group
 //       -> dessert offer (DESSERT_MIN) -> review request (REVIEW_MIN)
-// Secrets (set in Cloudflare dashboard, never in code): BOT_TOKEN
+// Secrets (set in Cloudflare dashboard, never in code): BOT_TOKEN, ANTHROPIC_API_KEY (optional, enables AI)
+import MENU_TXT from "./menu.txt";
+import PRICES from "./prices.json";
 
 const L = {
   ru: {
@@ -199,12 +201,83 @@ export class Store {
       return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).hello, reply_markup: { inline_keyboard: [[{ text: T(lang).menuBtn, url: this.env.MENU_URL }]] } });
     }
     if (m.photo && m.photo.length) return this.reviewShot(chat, m, st, lang);
-    // free text: forward to staff (AI will answer here later)
+    if (text && !text.startsWith("/")) {
+      const det = /[\u0400-\u04FF]/.test(text) ? "ru" : /[\u0E00-\u0E7F]/.test(text) ? "th" : /[a-z]/i.test(text) ? "en" : null;
+      if (det && det !== st.lang) { st.lang = det; await this.s.put("u:" + chat, st); }
+      if (this.env.ANTHROPIC_API_KEY) return this.ai(chat, m.from, st, text, det || lang);
+    }
+    const lang2 = st.lang || lang;
+    // free text without AI: forward to staff
     const k = await this.s.get("kitchen");
     if (k && text) {
       await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(m.from, chat)}:\n${esc(text)}` });
     }
-    return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).free, reply_markup: this.guestKb(lang) });
+    return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang2).free, reply_markup: this.guestKb(lang2) });
+  }
+
+  // ---------- AI ----------
+  async ai(chat, from, st, text, lang) {
+    await tg(this.env, "sendChatAction", { chat_id: chat, action: "typing" });
+    const sys = [
+      { type: "text", text: `You are the friendly assistant of Salsa Mexicana, a Mexican & Thai restaurant in Patong, Phuket. You chat with a guest who is sitting at a table and orders through this Telegram bot.
+Rules:
+- Reply in the guest's language (${lang === "ru" ? "Russian" : lang === "th" ? "Thai" : "English"} unless the guest clearly writes in another language). 1-3 short sentences, warm, no markdown.
+- Only talk about the restaurant, its menu, the order and the visit. Politely decline anything unrelated.
+- Use ONLY dishes and prices from the MENU below. Never invent dishes, prices, ingredients you don't see, opening hours, discounts or promotions. Prices are in Thai baht (฿). Payment is to the waiter.
+- If you don't know something (allergens beyond the description, hours, Wi-Fi, parking, booking, anything about staff), say you will ask the staff and put a short Thai note for them in "staff".
+- When the guest wants to order or add something, put it in "add" (menu index, variant name exactly as in the menu or null, quantity, optional note in Thai like "ไม่ใส่ผักชี") and in "reply" restate it with the price and ask to confirm with the button. Do not say it is already ordered.
+- You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
+- If the guest asks for a waiter or the bill, tell them to press the button below.
+- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
+Answer ONLY with JSON: {"reply": string, "add": [{"i": number, "v": string|null, "q": number, "note": string}], "staff": string, "table": string}` },
+      { type: "text", text: "MENU (index|category|English|Russian|Thai|price ฿ or variants|description):\n" + MENU_TXT, cache_control: { type: "ephemeral" } },
+    ];
+    const hist = (st.h || []).slice(-10);
+    const msgs = [...hist, { role: "user", content: text }];
+    let out = null;
+    try {
+      const r = await fetch((this.env.ANTHROPIC_URL || "https://api.anthropic.com") + "/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": this.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model: this.env.AI_MODEL || "claude-haiku-5-5", max_tokens: 700, system: sys, messages: msgs }),
+      });
+      const j = await r.json();
+      const raw = (j.content || []).map((c) => c.text || "").join("");
+      const mm = raw.match(/\{[\s\S]*\}/);
+      out = mm ? JSON.parse(mm[0]) : { reply: raw };
+      if (!r.ok) console.log("ai error", JSON.stringify(j).slice(0, 500));
+    } catch (e) { console.log("ai fail", e && e.stack); }
+    if (!out || !out.reply) {
+      const k = await this.s.get("kitchen");
+      if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
+      return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).free, reply_markup: this.guestKb(lang) });
+    }
+    if (out.table) st.table = String(out.table).replace(/\D/g, "").slice(0, 4) || st.table;
+    st.h = [...msgs, { role: "assistant", content: JSON.stringify(out) }].slice(-12);
+    const k = await this.s.get("kitchen");
+    if (out.staff && k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `❓ ${st.table ? "โต๊ะ " + esc(st.table) : "?"}: ${esc(out.staff)}\n💬 «${esc(text)}»\n👤 ${this.who(from, chat)}` });
+    const add = (Array.isArray(out.add) ? out.add : []).map((a) => this.line(a)).filter(Boolean);
+    let kb = this.guestKb(lang);
+    if (add.length) {
+      st.pend = add;
+      const sum = add.reduce((x, a) => x + a.sum, 0);
+      const t = { ru: ["✅ Добавить в заказ", "✖️ Отмена"], en: ["✅ Add to order", "✖️ Cancel"], th: ["✅ เพิ่มในออเดอร์", "✖️ ยกเลิก"] }[lang] || ["✅ Add to order", "✖️ Cancel"];
+      kb = { inline_keyboard: [[{ text: `${t[0]} · ${sum} ฿`, callback_data: "p:ok" }, { text: t[1], callback_data: "p:no" }]] };
+    }
+    await this.s.put("u:" + chat, st);
+    return tg(this.env, "sendMessage", { chat_id: chat, text: String(out.reply).slice(0, 3500), reply_markup: kb });
+  }
+
+  line(a) {
+    const it = PRICES[Number(a && a.i)];
+    if (!it) return null;
+    const q = Math.max(1, Math.min(20, Number(a.q) || 1));
+    let p = it[2], vn = "";
+    if (it[3] && it[3].length) {
+      const v = it[3].find((x) => a.v && String(x[0]).toLowerCase() === String(a.v).toLowerCase()) || it[3][0];
+      vn = v[2] || v[0]; p = v[1];
+    }
+    return { e: it[0], th: it[1], v: vn, q, p, sum: p * q, note: a.note ? String(a.note).slice(0, 120) : "" };
   }
 
   who(from, chat) {
@@ -320,6 +393,16 @@ export class Store {
       await tg(this.env, "sendMessage", { chat_id: chat, text: data === "w" ? t.waiterOk : t.billOk });
       if (data === "b" && !st.reviewAsked) await this.addTask({ at: Date.now() + 60e3, type: "review", chat });
       return;
+    }
+    if (data.startsWith("p:")) {
+      await tg(this.env, "editMessageReplyMarkup", { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
+      const pend = st.pend; delete st.pend; await this.s.put("u:" + chat, st);
+      const okT = { ru: ["✅ Добавлено, передал на кухню!", "Хорошо, отменил."], en: ["✅ Added and sent to the kitchen!", "OK, cancelled."], th: ["✅ เพิ่มแล้ว ส่งเข้าครัวแล้วค่ะ", "ยกเลิกแล้วค่ะ"] }[lang] || ["✅ Added!", "OK, cancelled."];
+      if (data !== "p:ok" || !pend || !pend.length) return tg(this.env, "sendMessage", { chat_id: chat, text: okT[1], reply_markup: this.guestKb(lang) });
+      const lines = pend.map((a, n) => `${n + 1}. ${esc(a.e)}${a.v ? " (" + esc(a.v) + ")" : ""}\nx ${a.q} = ${a.sum} ฿${a.note ? "\n⚠️ " + esc(a.note) : ""}`);
+      const sum = pend.reduce((x, a) => x + a.sum, 0);
+      if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `➕ ${tbl}: เพิ่มออเดอร์\n${lines.join("\n\n")}\n\nรวม: ${sum} ฿\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [[{ text: "✅ รับออเดอร์ / Принято", callback_data: "a:" + chat }]] } });
+      return tg(this.env, "sendMessage", { chat_id: chat, text: okT[0], reply_markup: this.guestKb(lang) });
     }
     if (data.startsWith("f:")) {
       await tg(this.env, "editMessageReplyMarkup", { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
