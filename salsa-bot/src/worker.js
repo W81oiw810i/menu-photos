@@ -53,7 +53,7 @@ const L = {
 const T = (lang) => L[lang] || L.en;
 
 const DESSERTS = [
-  { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake.jpg" },
+  { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake_v2.jpg" },
   { id: "d2", ru: "Банановый шейк", en: "Banana Milk Shake", th: "มิลค์เชคกล้วย", p: 150 },
   { id: "d3", ru: "Мороженое", en: "Ice cream", th: "ไอศกรีม", p: 0, img: "promo_icecream_v2.jpg" },
 ];
