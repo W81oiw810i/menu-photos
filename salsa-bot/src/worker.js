@@ -288,7 +288,9 @@ export class Store {
     const lang = st.lang || "en", t = T(lang);
     const g = { text: "⭐ Google", url: this.env.GOOGLE_REVIEW }, y = { text: "⭐ Яндекс Карты", url: this.env.YANDEX_REVIEW };
     const row = lang === "ru" ? [y, g] : [g];
-    await tg(this.env, "sendMessage", { chat_id: chat, text: t.reviewQ, reply_markup: { inline_keyboard: [row] } });
+    const pic = (this.env.IMG_BASE || "") + "dessert_icecream.jpg";
+    const r = await tg(this.env, "sendPhoto", { chat_id: chat, photo: pic, caption: t.reviewQ, reply_markup: { inline_keyboard: [row] } });
+    if (!r.ok) await tg(this.env, "sendMessage", { chat_id: chat, text: t.reviewQ, reply_markup: { inline_keyboard: [row] } });
   }
 
   async callback(q) {
