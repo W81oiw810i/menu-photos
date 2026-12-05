@@ -230,7 +230,7 @@ Rules:
 - You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
 - If the guest asks for a waiter or the bill, tell them to press the button below.
 RESTAURANT INFO (true facts you may use):
-- 🍨 FREE ICE CREAM FOR A REVIEW: the guest leaves a review on Google Maps or Yandex Maps, sends a screenshot of the review to this chat, then picks a flavour - vanilla, chocolate or strawberry - and staff bring it to the table. One per visit. Ice cream is not sold separately, it is only this gift. When asked, explain these steps and say the review buttons were/will be sent in this chat; the guest can send the screenshot here any time.
+- 🍨 FREE ICE CREAM FOR A REVIEW: the guest leaves a review on Google Maps or Yandex Maps, sends a screenshot of the review to this chat, then picks a flavour - vanilla, chocolate or strawberry - and staff bring it to the table. Ice cream is not sold separately, it is only this gift. When asked, explain these steps and say the review buttons were/will be sent in this chat; the guest can send the screenshot here any time.
 - Specials: Frozen lime Margarita (with salted rim), Sizzling Fajitas (our Mexican bestseller), Tom Yum Goong (authentic Thai soup with shrimp).
 ${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
 Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
@@ -344,11 +344,12 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       });
     }
     const now = Date.now();
-    if (!st.dessertPlanned) {
+    if (this.env.UPSELL === "1" && !st.dessertPlanned) {
       st.dessertPlanned = 1; await this.s.put("u:" + chat, st);
-      if (this.env.UPSELL === "1") await this.addTask({ at: now + Number(this.env.DESSERT_MIN || 25) * 6e4, type: "dessert", chat });
-      await this.addTask({ at: now + Number(this.env.REVIEW_MIN || 70) * 6e4, type: "review", chat });
+      await this.addTask({ at: now + Number(this.env.DESSERT_MIN || 25) * 6e4, type: "dessert", chat });
     }
+    // review request after every order (no per-visit limit)
+    await this.addTask({ at: now + Number(this.env.REVIEW_MIN || 70) * 6e4, type: "review", chat });
   }
 
   async callWaiter(chat, from, table, lang) {
@@ -363,7 +364,6 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     const t = T(lang), k = await this.s.get("kitchen");
     const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
     if (k) await tg(this.env, "sendPhoto", { chat_id: k, photo: m.photo[m.photo.length - 1].file_id, parse_mode: "HTML", caption: `📸 ${tbl}: สกรีนช็อตรีวิว (ตรวจสอบก่อนให้ไอศกรีม)\n👤 ${this.who(m.from, chat)}` });
-    if (st.giftDone) return tg(this.env, "sendMessage", { chat_id: chat, text: t.giftDone, reply_markup: this.guestKb(lang) });
     return tg(this.env, "sendMessage", { chat_id: chat, text: t.shotQ, reply_markup: { inline_keyboard: [t.flavors.map((f, i) => ({ text: "🍨 " + f, callback_data: "f:" + i }))] } });
   }
 
@@ -385,8 +385,6 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
 
   async askReview(chat) {
     const st = (await this.s.get("u:" + chat)) || {};
-    if (st.reviewAsked) return;
-    st.reviewAsked = 1; await this.s.put("u:" + chat, st);
     const lang = st.lang || "en", t = T(lang);
     const g = { text: "⭐ Google", url: this.env.GOOGLE_REVIEW }, y = { text: "⭐ Яндекс Карты", url: this.env.YANDEX_REVIEW };
     const row = lang === "ru" ? [y, g] : [g];
@@ -420,7 +418,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (data === "w" || data === "b") {
       if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}: เรียกพนักงาน` : `🧾 ${tbl}: ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}` });
       await tg(this.env, "sendMessage", { chat_id: chat, text: data === "w" ? t.waiterOk : t.billOk });
-      if (data === "b" && !st.reviewAsked) await this.addTask({ at: Date.now() + 60e3, type: "review", chat });
+      if (data === "b") await this.addTask({ at: Date.now() + 60e3, type: "review", chat });
       return;
     }
     if (data.startsWith("p:")) {
@@ -435,9 +433,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     }
     if (data.startsWith("f:")) {
       await tg(this.env, "editMessageReplyMarkup", { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
-      if (st.giftDone) return tg(this.env, "sendMessage", { chat_id: chat, text: t.giftDone });
       const i = Number(data.slice(2)) || 0;
-      st.giftDone = 1; await this.s.put("u:" + chat, st);
       if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🍨 ${tbl}: ไอศกรีมฟรี (รีวิว) - ${FLAV_TH[i]}\n👤 ${this.who(from, chat)}` });
       return tg(this.env, "sendMessage", { chat_id: chat, text: t.giftOk(t.flavors[i]), reply_markup: this.guestKb(lang) });
     }
