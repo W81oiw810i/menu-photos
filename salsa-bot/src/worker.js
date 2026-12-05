@@ -222,7 +222,7 @@ export class Store {
       { type: "text", text: `You are the friendly assistant of Salsa Mexicana, a Mexican & Thai restaurant in Patong, Phuket. You chat with a guest who is sitting at a table and orders through this Telegram bot.
 Rules:
 - Reply in the guest's language (${lang === "ru" ? "Russian" : lang === "th" ? "Thai" : "English"} unless the guest clearly writes in another language). Warm and short. No markdown (no *, #, **).
-- Formatting: when you mention 2 or more dishes, drinks or options, put each on its own line starting with "• " like "• Acqua Panna - 120 ฿ / 190 ฿" (name, then price; variants separated by " / "). Structure: one short intro line, an empty line, the bullet list (max 8 items), an empty line, one short closing question. A single item or a simple answer stays in 1-2 sentences without bullets.
+- Formatting: whenever you mention 2 or more dishes, drinks or options, DO NOT list them inside "reply". Put a short intro in "reply", each option as a separate string in "list" (format "Name - price ฿", variants "Name - 120 / 190 ฿", max 8, pick the most relevant), and the closing question in "outro". A single item or a simple answer: only "reply", 1-2 sentences.
 - Only talk about the restaurant, its menu, the order and the visit. Politely decline anything unrelated.
 - Use ONLY dishes and prices from the MENU below. Never invent dishes, prices, ingredients you don't see, opening hours, discounts or promotions. Prices are in Thai baht (฿). Payment is to the waiter.
 - If you don't know something (allergens beyond the description, hours, Wi-Fi, parking, booking, anything about staff), say you will ask the staff and put a short Thai note for them in "staff".
@@ -250,7 +250,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
             input_schema: {
               type: "object",
               properties: {
-                reply: { type: "string", description: "Message for the guest, plain text; use \"• \" bullet lines for 2+ options" },
+                reply: { type: "string", description: "Intro / answer for the guest, plain text, no lists" },
+                list: { type: "array", items: { type: "string" }, description: "Options when 2+ items are mentioned, each 'Name - price ฿'" },
+                outro: { type: "string", description: "Short closing question, optional" },
                 add: { type: "array", description: "Items the guest wants to add (empty if none)", items: { type: "object", properties: { i: { type: "integer" }, v: { type: ["string", "null"] }, q: { type: "integer" }, note: { type: "string" } }, required: ["i", "q"] } },
                 staff: { type: "string", description: "Short Thai note for staff, empty if not needed" },
                 table: { type: "string", description: "Table number if the guest just told it, else empty" },
@@ -278,7 +280,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).free, reply_markup: this.guestKb(lang) });
     }
     if (out.table) st.table = String(out.table).replace(/\D/g, "").slice(0, 4) || st.table;
-    st.h = [...msgs, { role: "assistant", content: String(out.reply) }].slice(-12);
+    st.h = [...msgs, { role: "assistant", content: [out.reply, ...(Array.isArray(out.list) ? out.list.map((x) => "• " + x) : []), out.outro || ""].join("\n") }].slice(-12);
     const k = await this.s.get("kitchen");
     if (out.staff && k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `❓ ${st.table ? "โต๊ะ " + esc(st.table) : "?"}: ${esc(out.staff)}\n💬 «${esc(text)}»\n👤 ${this.who(from, chat)}` });
     const add = (Array.isArray(out.add) ? out.add : []).map((a) => this.line(a)).filter(Boolean);
@@ -290,7 +292,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       kb = { inline_keyboard: [[{ text: `${t[0]} · ${sum} ฿`, callback_data: "p:ok" }, { text: t[1], callback_data: "p:no" }]] };
     }
     await this.s.put("u:" + chat, st);
-    return tg(this.env, "sendMessage", { chat_id: chat, text: String(out.reply).slice(0, 3500), reply_markup: kb });
+    const list = (Array.isArray(out.list) ? out.list : []).map((x) => String(x).replace(/^[•*\-\s]+/, "").trim()).filter(Boolean).slice(0, 10);
+    const body = String(out.reply).trim() + (list.length ? "\n\n" + list.map((x) => "• " + x).join("\n") : "") + (out.outro ? "\n\n" + String(out.outro).trim() : "");
+    return tg(this.env, "sendMessage", { chat_id: chat, text: body.slice(0, 3800), reply_markup: kb });
   }
 
   line(a) {
