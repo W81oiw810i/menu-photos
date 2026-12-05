@@ -176,6 +176,8 @@ export class Store {
     const lang = st.lang || (m.from && m.from.language_code === "ru" ? "ru" : m.from && m.from.language_code === "th" ? "th" : "en");
 
     const start = text.match(/^\/start(?:\s+([A-Za-z0-9]+))?/);
+    const wm = start && start[1] && start[1].match(/^w(\d{1,4})(ru|en|th)?$/);
+    if (wm) return this.callWaiter(chat, m.from, wm[1], wm[2] || lang);
     if (start && start[1]) return this.takeOrder(chat, m.from, start[1]);
     if (start || /^\/menu/.test(text)) {
       return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).hello, reply_markup: { inline_keyboard: [[{ text: T(lang).menuBtn, url: this.env.MENU_URL }]] } });
@@ -224,6 +226,14 @@ export class Store {
       await this.addTask({ at: now + Number(this.env.DESSERT_MIN || 25) * 6e4, type: "dessert", chat });
       await this.addTask({ at: now + Number(this.env.REVIEW_MIN || 70) * 6e4, type: "review", chat });
     }
+  }
+
+  async callWaiter(chat, from, table, lang) {
+    const st = (await this.s.get("u:" + chat)) || {};
+    st.lang = lang; st.table = table; await this.s.put("u:" + chat, st);
+    const k = await this.s.get("kitchen");
+    if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🙋 โต๊ะ ${esc(table)}: เรียกพนักงาน\n👤 ${this.who(from, chat)}` });
+    return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).waiterOk, reply_markup: this.guestKb(lang) });
   }
 
   async offerDessert(chat) {

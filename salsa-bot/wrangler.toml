@@ -12,7 +12,7 @@ new_sqlite_classes = ["Store"]
 
 [vars]
 BOT_USERNAME = "SalsaMexicanaBot"
-MENU_URL = "https://w81oiw810i.github.io/menu-photos/salsa-menu-new/"
+MENU_URL = "https://w81oiw810i.github.io/menu-photos/salsa-menu-bot/"
 # minutes after order (demo values; real: 25 and 70)
 DESSERT_MIN = "2"
 REVIEW_MIN = "4"
