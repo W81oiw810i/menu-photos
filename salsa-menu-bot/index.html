@@ -391,6 +391,9 @@ html.light{--g-mx:#c2561a;--g-th:#1d7a45;--g-bar:#7b4bd6;--g-na:#1a7fb5}
 .gsec::after{content:"";flex:1;height:1.5px;background:color-mix(in oklab,var(--gc) 40%,transparent)}
 .cath.g-mx,.cath.g-th,.cath.g-bar,.cath.g-na{color:var(--gc)}
 .cbx-chip.g-mx,.cbx-chip.g-th,.cbx-chip.g-bar,.cbx-chip.g-na{background:color-mix(in oklab,var(--gc) 18%,transparent);color:var(--gc);box-shadow:inset 0 0 0 1.5px var(--gc)}
+.fsplit .cwa,.fsplit .ctg{flex:1 1 0;gap:7px}
+.fsplit .ctg{background:linear-gradient(180deg,#37aee2,#1e96c8)!important;color:#fff}
+.fsplit .ctg.busy,.fsplit .cwa.busy{opacity:.75}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -596,9 +599,9 @@ function renderCart(){
  h+=`<div class="tot"><span>${t.total}</span><b>${fmt(sum())}</b></div>`;
  if(!tableFromQR)h+=`<div class="lab">${t.tableQ}</div><input class="f" id="tIn" inputmode="numeric" value="${esc(table)}" placeholder="${t.tableHint}" oninput="table=this.value.trim()">`;
  h+=`<div class="cwish${cwOpen?" open":""}"><button class="more wish${tags.size?" has":""}" id="cwBtn" onclick="cwOpen=!cwOpen;this.parentNode.classList.toggle('open')">${t.reqsAll}${ico("caret-down")}</button><div class="npan"><div><div class="tags">`+ORDER_T.map(gi=>chip(gi,[...tags],"tag",`tg(${gi},this)`)).join("")+`</div></div></div></div>`;
- if(!CONFIG.bot)h+=`<div class="lab">${t.phone}</div><input class="f" id="ph" type="tel" inputmode="tel" value="${esc(phone)}" placeholder="${t.phoneHint}" oninput="phone=this.value">`;
+ h+=`<div class="lab">${t.phone}${CONFIG.bot?" <small style=\"font-weight:500;opacity:.6\">(WhatsApp)</small>":""}</div><input class="f" id="ph" type="tel" inputmode="tel" value="${esc(phone)}" placeholder="${t.phoneHint}" oninput="phone=this.value">`;
  h+=`<div class="lab">${t.comment}</div><textarea class="f" id="cm" rows="2" placeholder="${t.commentHint}" oninput="cmt=this.value">${esc(cmt)}</textarea>`;
- h+=`<p class="note">${CONFIG.bot?L3("Откроется Telegram - нажмите «Старт». Оплата у официанта.","Telegram will open - tap Start. You pay the waiter.","Telegram จะเปิดขึ้น กด เริ่ม ชำระเงินกับพนักงาน"):t.note}</p></div><div class="fbar"><div class="fsplit"><button class="cback" aria-label="menu" onclick="history.back()">${REW_SVG}</button><button class="cta" id="sendBtn" onclick="send()">${CONFIG.bot?TG_SVG+" "+L3("Отправить в Telegram","Send via Telegram","ส่งทาง Telegram"):`<i class="ph-fill ph-whatsapp-logo"></i> ${t.send}`}</button></div></div>`;
+ h+=`<p class="note">${CONFIG.bot?L3("Выберите, куда отправить заказ. В Telegram нажмите «Старт». Оплата у официанта.","Choose where to send your order. In Telegram tap Start. You pay the waiter.","เลือกช่องทางส่งออเดอร์ ใน Telegram กด เริ่ม ชำระเงินกับพนักงาน"):t.note}</p></div><div class="fbar"><div class="fsplit"><button class="cback" aria-label="menu" onclick="history.back()">${REW_SVG}</button>${CONFIG.bot?`<button class="cta cwa" id="sendBtn" onclick="send('wa')"><i class="ph-fill ph-whatsapp-logo"></i> WhatsApp</button><button class="cta ctg" id="sendTg" onclick="send('tg')">${TG_SVG} Telegram</button>`:`<button class="cta" id="sendBtn" onclick="send()"><i class="ph-fill ph-whatsapp-logo"></i> ${t.send}</button>`}</div></div>`;
  const y=$("cartPage").scrollTop;$("cartPage").innerHTML=h;$("cartPage").scrollTop=y;
 }
 function cEdit(k){if(cedit&&cedit.k==k){cSave();return}if(cedit)cSave(true);const n=knote(k);cedit={k,t:n?n.t.slice():[],c:n?n.c:""};renderCart();requestAnimationFrame(()=>{const el=document.querySelector(".ci.nopen");if(el)el.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})})}
@@ -624,14 +627,14 @@ function preTh(text){text=(text||"").trim();if(!text||/[\u0E00-\u0E7F]/.test(tex
 async function toThai(text){text=(text||"").trim();if(!text)return"";if(/[\u0E00-\u0E7F]/.test(text))return text;const o=await preTh(text);return o||null}
 let preT=0;document.addEventListener("input",e=>{const el=e.target;if(!el||!(el.id=="cm"||(el.classList&&el.classList.contains("nin"))))return;clearTimeout(preT);preT=setTimeout(()=>preTh(el.value),600)},true);
 function bad(el,msg){el.focus();el.style.borderColor="var(--red)";let e=el.nextElementSibling;if(!e||!e.classList||!e.classList.contains("err")){e=document.createElement("div");e.className="err";el.after(e)}e.textContent=msg}
-async function send(){
+async function send(mode){
  const t=T[lang];if(cedit){const pe0=$("ph");if(pe0)phone=pe0.value;cSave()}
  if(!table){const el=$("tIn");if(el)bad(el,t.needTable);else askTable();return}
  const pe=$("ph");if(pe)phone=pe.value;
- if(!CONFIG.bot&&normPhone(phone).length<8){if(pe)bad(pe,t.needPhone);return}
+ if(mode!="tg"&&normPhone(phone).length<8){if(pe)bad(pe,t.needPhone);return}
  try{localStorage.setItem("sm_phone",phone)}catch(e){}
  const ks=Object.keys(cart),cm=(($("cm")||{}).value||"").trim(),tg_=[...tags].sort((a,b)=>sk(a)-sk(b));
- const btn=$("sendBtn");if(btn){btn.disabled=true;btn.classList.add("busy")}
+ const btn=$(mode=="tg"?"sendTg":"sendBtn");if(btn){btn.disabled=true;btn.classList.add("busy")}try{localStorage.setItem("sm_ch",mode=="tg"?"tg":"wa")}catch(e){}
  const cmTh=await toThai(cm);const NT={};await Promise.all(ks.map(async k=>{const n=knote(k);if(n&&n.c)NT[k]=await toThai(n.c)}));
  if(btn){btn.disabled=false;btn.classList.remove("busy")}
  const SEP="- - - - - - - - - -";
@@ -642,13 +645,13 @@ async function send(){
  const enItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,1)}`;return l});
  let en=`Your Order - Table ${table}\n`+enItems.join("\n\n")+`\n\nTotal: ${fmt(sum())}`;if(tg_.length)en+=`\n⚠️ ${tg_.map(i=>TAGS[i][1]).join(", ")}`;if(cm)en+=`\nComment: ${cm}`;
  const guest=lang=="ru"?ru:lang=="en"?en:"";
- if(CONFIG.bot){if(btn){btn.disabled=true;btn.classList.add("busy")}
+ if(CONFIG.bot&&mode=="tg"){if(btn){btn.disabled=true;btn.classList.add("busy")}
   try{const r=await fetch(CONFIG.bot+"/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang,table,guest:guest||th,th})});const j=await r.json();if(j.url){location.href=j.url;return}}catch(e){}
   if(btn){btn.disabled=false;btn.classList.remove("busy")}alert(L3("Не удалось отправить, попробуйте ещё раз","Could not send, please try again","ส่งไม่สำเร็จ กรุณาลองอีกครั้ง"));return}
  const d=normPhone(phone);
  wa((guest?guest+"\n\n"+SEP+"\n\n":"")+th+"\n\nทักลูกค้า\nhttps://wa.me/"+d);
 }
-function waiter(){if(!table){askTable(waiter);return}if(CONFIG.bot){location.href="https://t.me/"+CONFIG.botName+"?start=w"+String(table).replace(/\D/g,"")+lang;return}const d=normPhone(phone);
+function waiter(){if(!table){askTable(waiter);return}let ch="wa";try{ch=localStorage.getItem("sm_ch")||"wa"}catch(e){}if(CONFIG.bot&&ch=="tg"){location.href="https://t.me/"+CONFIG.botName+"?start=w"+String(table).replace(/\D/g,"")+lang;return}const d=normPhone(phone);
  const th=`🙋 พนักงาน กรุณามาที่โต๊ะ #${table}`+(d?`\n\nทักลูกค้า\nhttps://wa.me/${d}`:"");
  const g=lang=="ru"?`🙋 Официант, подойдите, пожалуйста, к моему столику #${table}`:lang=="en"?`🙋 Waiter, please come to my table #${table}`:"";
  wa(g?g+"\n\n- - - - - - - - - -\n\n"+th:th)}
