@@ -14,7 +14,11 @@ const L = {
     noThanks: "Нет, спасибо",
     dessertOk: (n) => `Отлично! ${n} уже готовим 🙌`,
     dessertNo: "Хорошо! Если что-то понадобится, нажмите кнопку ниже.",
-    reviewQ: "Спасибо, что выбрали Salsa Mexicana! 🌮\nЕсли вам понравилось, оставьте, пожалуйста, отзыв - это займёт минуту и очень нам поможет.",
+    reviewQ: "Спасибо, что выбрали Salsa Mexicana! 🌮\n\n🍨 Мороженое в подарок:\n1. Оставьте отзыв на Яндекс или Google Картах (кнопки ниже).\n2. Пришлите скриншот отзыва сюда, в этот чат.\n3. Выберите вкус - и мы принесём мороженое к вашему столику.",
+    shotQ: "Спасибо за отзыв! 🙏 Выберите вкус мороженого:",
+    flavors: ["Ванильное", "Шоколадное", "Клубничное"],
+    giftOk: (f) => `🍨 ${f} мороженое уже несём к вашему столику!`,
+    giftDone: "Мороженое за отзыв уже получено в этот визит 🙂 Спасибо!",
     hello: "Привет! Это бот Salsa Mexicana 🌮\nОткройте меню, соберите заказ и нажмите «Отправить» - заказ придёт сюда и сразу на кухню.",
     notFound: "Не нашёл этот заказ - возможно, ссылка устарела. Отправьте заказ из меню ещё раз.",
     free: "Я передал ваше сообщение персоналу 👍",
@@ -29,7 +33,11 @@ const L = {
     noThanks: "No, thanks",
     dessertOk: (n) => `Great! ${n} is being prepared 🙌`,
     dessertNo: "Sure! If you need anything, tap a button below.",
-    reviewQ: "Thank you for choosing Salsa Mexicana! 🌮\nIf you enjoyed it, please leave us a review - it takes a minute and helps a lot.",
+    reviewQ: "Thank you for choosing Salsa Mexicana! 🌮\n\n🍨 Free ice cream:\n1. Leave a review on Google Maps (button below).\n2. Send a screenshot of your review here, in this chat.\n3. Pick a flavour - and we'll bring the ice cream to your table.",
+    shotQ: "Thank you for your review! 🙏 Pick an ice cream flavour:",
+    flavors: ["Vanilla", "Chocolate", "Strawberry"],
+    giftOk: (f) => `🍨 ${f} ice cream is on its way to your table!`,
+    giftDone: "You've already got your ice cream for a review this visit 🙂 Thank you!",
     hello: "Hi! This is the Salsa Mexicana bot 🌮\nOpen the menu, build your order and tap Send - it will come here and straight to the kitchen.",
     notFound: "I couldn't find this order - the link may be outdated. Please send it from the menu again.",
     free: "I've passed your message to the staff 👍",
@@ -44,13 +52,18 @@ const L = {
     noThanks: "ไม่เป็นไร ขอบคุณ",
     dessertOk: (n) => `เยี่ยมเลย! กำลังเตรียม ${n} ให้ค่ะ 🙌`,
     dessertNo: "ได้เลยค่ะ ต้องการอะไรเพิ่มกดปุ่มด้านล่างได้เลย",
-    reviewQ: "ขอบคุณที่เลือก Salsa Mexicana ค่ะ 🌮\nถ้าชอบ ช่วยรีวิวให้เราหน่อยนะคะ ใช้เวลาแค่ 1 นาที",
+    reviewQ: "ขอบคุณที่เลือก Salsa Mexicana ค่ะ 🌮\n\n🍨 รับไอศกรีมฟรี:\n1. รีวิวร้านบน Google Maps (ปุ่มด้านล่าง)\n2. ส่งสกรีนช็อตรีวิวมาที่แชทนี้\n3. เลือกรสชาติ แล้วเราจะนำไอศกรีมไปเสิร์ฟที่โต๊ะค่ะ",
+    shotQ: "ขอบคุณสำหรับรีวิวค่ะ 🙏 เลือกรสไอศกรีมได้เลย",
+    flavors: ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"],
+    giftOk: (f) => `🍨 กำลังนำไอศกรีม${f}ไปเสิร์ฟที่โต๊ะค่ะ`,
+    giftDone: "คุณรับไอศกรีมจากรีวิวในรอบนี้แล้วค่ะ 🙂 ขอบคุณค่ะ",
     hello: "สวัสดีค่ะ นี่คือบอทของ Salsa Mexicana 🌮\nเปิดเมนู เลือกอาหาร แล้วกดส่ง ออเดอร์จะมาที่นี่และส่งเข้าครัวทันที",
     notFound: "ไม่พบออเดอร์นี้ กรุณาส่งออเดอร์จากเมนูอีกครั้ง",
     free: "ส่งข้อความของคุณให้พนักงานแล้วค่ะ 👍",
   },
 };
 const T = (lang) => L[lang] || L.en;
+const FLAV_TH = ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"];
 
 const DESSERTS = [
   { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake_v2.jpg" },
@@ -185,6 +198,7 @@ export class Store {
     if (start || /^\/menu/.test(text)) {
       return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).hello, reply_markup: { inline_keyboard: [[{ text: T(lang).menuBtn, url: this.env.MENU_URL }]] } });
     }
+    if (m.photo && m.photo.length) return this.reviewShot(chat, m, st, lang);
     // free text: forward to staff (AI will answer here later)
     const k = await this.s.get("kitchen");
     if (k && text) {
@@ -211,7 +225,7 @@ export class Store {
     const st = (await this.s.get("u:" + chat)) || {};
     // new visit -> allow dessert / review again
     if (!st.visitAt || Date.now() - st.visitAt > Number(this.env.VISIT_GAP_MIN || 180) * 6e4) {
-      st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked;
+      st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked; delete st.giftDone;
     }
     st.lang = lang; st.table = o.table; st.orders = (st.orders || 0) + 1;
     await this.s.put("u:" + chat, st);
@@ -241,6 +255,14 @@ export class Store {
     const k = await this.s.get("kitchen");
     if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🙋 โต๊ะ ${esc(table)}: เรียกพนักงาน\n👤 ${this.who(from, chat)}` });
     return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).waiterOk, reply_markup: this.guestKb(lang) });
+  }
+
+  async reviewShot(chat, m, st, lang) {
+    const t = T(lang), k = await this.s.get("kitchen");
+    const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
+    if (k) await tg(this.env, "sendPhoto", { chat_id: k, photo: m.photo[m.photo.length - 1].file_id, parse_mode: "HTML", caption: `📸 ${tbl}: สกรีนช็อตรีวิว (ตรวจสอบก่อนให้ไอศกรีม)\n👤 ${this.who(m.from, chat)}` });
+    if (st.giftDone) return tg(this.env, "sendMessage", { chat_id: chat, text: t.giftDone, reply_markup: this.guestKb(lang) });
+    return tg(this.env, "sendMessage", { chat_id: chat, text: t.shotQ, reply_markup: { inline_keyboard: [t.flavors.map((f, i) => ({ text: "🍨 " + f, callback_data: "f:" + i }))] } });
   }
 
   async offerDessert(chat) {
@@ -296,6 +318,14 @@ export class Store {
       await tg(this.env, "sendMessage", { chat_id: chat, text: data === "w" ? t.waiterOk : t.billOk });
       if (data === "b" && !st.reviewAsked) await this.addTask({ at: Date.now() + 60e3, type: "review", chat });
       return;
+    }
+    if (data.startsWith("f:")) {
+      await tg(this.env, "editMessageReplyMarkup", { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
+      if (st.giftDone) return tg(this.env, "sendMessage", { chat_id: chat, text: t.giftDone });
+      const i = Number(data.slice(2)) || 0;
+      st.giftDone = 1; await this.s.put("u:" + chat, st);
+      if (k) await tg(this.env, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🍨 ${tbl}: ไอศกรีมฟรี (รีวิว) - ${FLAV_TH[i]}\n👤 ${this.who(from, chat)}` });
+      return tg(this.env, "sendMessage", { chat_id: chat, text: t.giftOk(t.flavors[i]), reply_markup: this.guestKb(lang) });
     }
     if (data.startsWith("d:")) {
       await tg(this.env, "editMessageReplyMarkup", { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
