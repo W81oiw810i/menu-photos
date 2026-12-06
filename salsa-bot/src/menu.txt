@@ -200,7 +200,7 @@
 199|Tequila|Patron Reposado|Patron Reposado||480|Tequila Patron Reposado, single shot
 200|Tequila|Corralejo|Corralejo||480|Tequila Corralejo, single shot
 201|Tequila|Patron Silver|Patron Silver||470|Tequila Patron Silver, single shot
-202|Tequila|Patron Coffee|Patron Coffee||450|Tequila Patron Coffee, single shot
+202|Tequila|Patron Coffee|Patron Coffee||450|Coffee liqueur on Patrón Silver tequila with arabica coffee essence, 35% ABV. Roasted coffee, dark chocolate, vanilla, agave; drier and less sweet than classic coffee liqueurs. Neat, on ice or in an Espresso Martini
 203|Tequila|Corralejo Reposado|Corralejo Reposado||460|Tequila Corralejo Reposado, single shot
 204|Tequila|Biterra Dura Reposado|Biterra Dura Reposado||460|Tequila Biterra Dura Reposado, single shot
 205|Tequila|Don Julio Reposado|Don Julio Reposado||450|Tequila Don Julio Reposado, single shot
