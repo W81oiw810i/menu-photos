@@ -589,8 +589,11 @@ function renderList(){
  });
  if(!any)h=`<div class="empty"><div class="e">${ico("magnifying-glass")}</div><h3>${t.notFound}</h3></div>`;
  else if(!selC.size&&curCat<0&&!ql)h+=`<p class="note">${ico("pepper")} ${t.spice}</p>`;
- $("list").innerHTML=h;
+ morph($("list"),h);
 }
+function morph(box,h){const tp=document.createElement("template");tp.innerHTML=h;const nw=[...tp.content.children],hs=nw.map(e=>e.outerHTML),old=[...box.children];
+ if(!box._hs||box._hs.length!==hs.length||old.length!==hs.length){box.replaceChildren(...nw);box._hs=hs;return}
+ hs.forEach((x,i)=>{if(box._hs[i]!==x)old[i].replaceWith(nw[i])});box._hs=hs}
 function togD(ii,el){openD.has(ii)?openD.delete(ii):openD.add(ii);el.closest(".it").classList.toggle("open")}
 function pickCat(ci){curCat=ci;renderHome();const el=ci>=0?$("chiprow"):null;if(el)el.scrollIntoView({behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"})}
 function promo(pi){const p=PROMOS[pi];if(!p.find){openSheet(`<img class="pimg" src="${pimg("promo_icecream_sq.jpg")}" alt="" onerror="this.remove()"><h3>${p[lang][0].replace("<br>"," ")}</h3><p style="color:#cfcfcf">${L3("Нежное мороженое на выбор: ванильное, шоколадное или клубничное, с воздушными взбитыми сливками и густым шоколадным соусом. Маленькое удовольствие с тропическим настроением!","Creamy vanilla, chocolate or strawberry ice cream topped with fluffy whipped cream and rich chocolate sauce. A little treat with a tropical mood!","ไอศกรีมวานิลลา ช็อกโกแลต หรือสตรอว์เบอร์รี่ เสิร์ฟพร้อมวิปครีมนุ่มฟูและซอสช็อกโกแลตเข้มข้น ความสุขเล็กๆ ในบรรยากาศทรอปิคอล!")}</p><p style="color:#cfcfcf">${L3("Оставьте отзыв о визите на Яндекс Картах, отправьте скриншот официанту в WhatsApp, и мы угостим вас мороженым.","Leave a review of your visit on Google Maps, send a screenshot to your waiter on WhatsApp, and the ice cream is on us.","รีวิวร้านบน Google Maps แล้วส่งภาพหน้าจอให้พนักงานทาง WhatsApp รับไอศกรีมฟรีจากเรา")}</p><a class="cta" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="${lang=="ru"?REVIEW_URL:REVIEW_G}" target="_blank" rel="noopener" onclick="closeSheet()">${L3("Оставить отзыв","Leave a review","เขียนรีวิว")}</a>`);return}
