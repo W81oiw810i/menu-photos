@@ -394,7 +394,7 @@ html.light{--g-mx:#c2561a;--g-th:#1d7a45;--g-bar:#7b4bd6;--g-na:#1a7fb5}
 .fsplit .cwa,.fsplit .ctg{flex:1 1 0;gap:7px}
 .fsplit .ctg{background:#2AABEE!important;color:#fff}
 .fsplit .cwa{background:#25D366!important;color:#fff;text-shadow:0 1px 1px rgb(0 0 0/.12)}
-.walogo{width:24px;height:24px;flex:none;filter:drop-shadow(0 1px 1px rgb(0 0 0/.15))}
+.walogo{font-size:24px;line-height:1;flex:none}
 #sendBtn.cwa.busy .walogo{animation:spin 1s linear infinite}
 .fsplit .ctg.busy,.fsplit .cwa.busy{opacity:.75}
 .more.wish.has{color:#ff5b4f!important}.more.wish.has:after{display:none!important}
@@ -610,7 +610,7 @@ function renderCart(){
  h+=`<div class="cwish${cwOpen?" open":""}"><button class="more wish${tags.size?" has":""}" id="cwBtn" onclick="cwOpen=!cwOpen;this.parentNode.classList.toggle('open')">${t.reqsAll}${ico("caret-down")}</button><div class="npan"><div><div class="tags">`+ORDER_T.map(gi=>chip(gi,[...tags],"tag",`tg(${gi},this)`)).join("")+`</div></div></div></div>`;
  h+=`<div class="lab">${t.phone}${CONFIG.bot?" <small style=\"font-weight:500;opacity:.6\">(WhatsApp)</small>":""}</div><input class="f" id="ph" type="tel" inputmode="tel" value="${esc(phone)}" placeholder="${t.phoneHint}" oninput="phone=this.value">`;
  h+=`<div class="lab">${t.comment}</div><textarea class="f" id="cm" rows="2" placeholder="${t.commentHint}" oninput="cmt=this.value">${esc(cmt)}</textarea>`;
- h+=`<p class="note">${CONFIG.bot?L3("Выберите, куда отправить заказ. В Telegram нажмите «Старт». Оплата у официанта.","Choose where to send your order. In Telegram tap Start. You pay the waiter.","เลือกช่องทางส่งออเดอร์ ใน Telegram กด เริ่ม ชำระเงินกับพนักงาน"):t.note}</p></div><div class="fbar"><div class="fsplit"><button class="cback" aria-label="menu" onclick="history.back()">${REW_SVG}</button>${CONFIG.bot?`<button class="cta cwa" id="sendBtn" onclick="send('wa')"><img class="walogo" src="../assets/wa-logo.png" alt=""> WhatsApp</button><button class="cta ctg" id="sendTg" onclick="send('tg')">${TG_SVG} Telegram</button>`:`<button class="cta" id="sendBtn" onclick="send()"><i class="ph-fill ph-whatsapp-logo"></i> ${t.send}</button>`}</div></div>`;
+ h+=`<p class="note">${CONFIG.bot?L3("Выберите, куда отправить заказ. В Telegram нажмите «Старт». Оплата у официанта.","Choose where to send your order. In Telegram tap Start. You pay the waiter.","เลือกช่องทางส่งออเดอร์ ใน Telegram กด เริ่ม ชำระเงินกับพนักงาน"):t.note}</p></div><div class="fbar"><div class="fsplit"><button class="cback" aria-label="menu" onclick="history.back()">${REW_SVG}</button>${CONFIG.bot?`<button class="cta cwa" id="sendBtn" onclick="send('wa')"><i class="ph-fill ph-whatsapp-logo walogo"></i> WhatsApp</button><button class="cta ctg" id="sendTg" onclick="send('tg')">${TG_SVG} Telegram</button>`:`<button class="cta" id="sendBtn" onclick="send()"><i class="ph-fill ph-whatsapp-logo"></i> ${t.send}</button>`}</div></div>`;
  const y=$("cartPage").scrollTop;$("cartPage").innerHTML=h;$("cartPage").scrollTop=y;
 }
 function cEdit(k){if(cedit&&cedit.k==k){cSave();return}if(cedit)cSave(true);const n=knote(k);cedit={k,t:n?n.t.slice():[],c:n?n.c:""};renderCart();requestAnimationFrame(()=>{const el=document.querySelector(".ci.nopen");if(el)el.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})})}
