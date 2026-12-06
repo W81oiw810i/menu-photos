@@ -437,6 +437,7 @@ html.light .addc:active svg{stroke:#fff!important;fill:#FF6A00!important}
 .cback:active{background:rgba(255,138,31,.18)!important}
 html.light .cback{background:#fff!important;color:#FF6A00!important;box-shadow:inset 0 0 0 2px #FF6A00,0 6px 16px -8px rgba(255,94,0,.45)!important}
 .fsplit .ccart{box-shadow:inset 0 0 0 2px #FF8A1F!important}.fsplit .ccart:active{background:rgba(255,138,31,.18)!important}html.light .fsplit .ccart{box-shadow:inset 0 0 0 2px #FF6A00,0 6px 16px -8px rgba(255,94,0,.45)!important}
+.cbx-field{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.cbx-field::-webkit-scrollbar{display:none}.cbx-chip{flex-shrink:0}.cbx-it{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -748,8 +749,8 @@ function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
  if(v){const ds=MENU.items.map((it,ii)=>[it,ii]).filter(([it])=>(it.n+" "+it.e+" "+(it.t||"")).toLowerCase().includes(v)).slice(0,12);
   if(ds.length){if(cs.length)h+='<div class="cbx-sep"></div>';h+=`<div class="cbx-gl">${t.grpD}</div>`+ds.map(([it,ii])=>`<div class="cbx-it" role="option" onmousedown="event.preventDefault()" onclick="cbxD(${ii})"><span>${esc(iname(it))}<small>${priceTxt(it)}</small></span></div>`).join("")}
   if(!cs.length&&!ds.length)h=`<div class="cbx-empty">${t.none}</div>`}
- $("cbxPop").innerHTML=h;cbxHi=-1}
-function cbxT(ci){selC.has(ci)?selC.delete(ci):selC.add(ci);curCat=-1;query="";$("q").value="";renderHome();$("q").focus()}
+ morph($("cbxPop"),h);cbxHi=-1}
+function cbxT(ci){selC.has(ci)?selC.delete(ci):selC.add(ci);curCat=-1;query="";$("q").value="";renderHome();if(!matchMedia("(pointer:coarse)").matches)$("q").focus();const cf=$("cbxF");if(cf)cf.scrollLeft=cf.scrollWidth}
 function cbxD(ii){cbxO(false);$("q").blur();openItem(ii)}
 function cbxGo(){query=$("q").value.trim();if(query&&selC.size){const ql=query.toLowerCase();if(!MENU.items.some(it=>selC.has(it.c)&&(it.n+" "+it.e+" "+(it.t||"")).toLowerCase().includes(ql)))selC.clear()}cbxO(false);$("q").blur();curCat=-1;renderHome();setTimeout(()=>$("chiprow").scrollIntoView({behavior:RM.matches?"auto":"smooth"}),30);fyRise($("list"),8)}
 $("q").oninput=()=>{$("cbxClr").hidden=!(selC.size||$("q").value);cbxO(true)};
