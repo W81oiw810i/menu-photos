@@ -441,6 +441,7 @@ html.light .cback{background:#fff!important;color:#FF6A00!important;box-shadow:i
 .fsplit .ccart.empty{opacity:1!important}.fsplit .ccart.empty>*{opacity:.5}
 .page{overscroll-behavior:contain}
 .desc,.dbody>p{white-space:pre-line}
+.cbx-chip{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.cbx-chip:active{filter:brightness(.92)}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -746,7 +747,7 @@ function cbxO(o){const p=$("cbxPop");const was=p.classList.contains("open");p.cl
 function cbxTop(){const c=$("cbx"),p=$("cbxPop");if(!p.classList.contains("open"))return;const y=c.getBoundingClientRect().top+scrollY-10;if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:"auto"});cbxFit()}
 function cbxFit(){const c=$("cbx"),p=$("cbxPop"),vv=window.visualViewport;const vh=vv?vv.height:innerHeight;const top=c.getBoundingClientRect().bottom+8-(vv?vv.offsetTop:0);let lim=vh;const nv=document.querySelector(".nav");if(nv){const r=nv.getBoundingClientRect(),nt=r.top-(vv?vv.offsetTop:0);if(r.height&&nt>top&&nt<lim)lim=nt}p.style.maxHeight=Math.max(160,lim-top-10)+"px"}
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if($("cbxPop").classList.contains("open"))cbxFit()});
-function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").setAttribute("aria-label",t.findB);$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip g-${GOF[ci]}">${esc(cshort(ci))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
+function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").setAttribute("aria-label",t.findB);$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip g-${GOF[ci]}" role="button" onclick="event.stopPropagation();cbxT(${ci})">${esc(cshort(ci))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
 function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
  const cs=MENU.cats.map((c,ci)=>ci).filter(ci=>!v||(MENU.cats[ci]+" "+(CAT_EN[MENU.cats[ci]]||"")+" "+(CAT_TH[MENU.cats[ci]]||"")+" "+GSHORT[ci].join(" ")+" "+GRP.find(g=>g.k==GOF[ci]).n.join(" ")).toLowerCase().includes(v));
  if(cs.length){GRP.forEach(g=>{const gc=g.c.filter(ci=>cs.includes(ci));if(!gc.length)return;h+=`<div class="cbx-gh g-${g.k}">${gName(g)}</div><div class="cbx-grid">`+gc.map(ci=>`<div class="cbx-it cbx-c g-${g.k}${selC.has(ci)?" sel":""}" role="option" aria-selected="${selC.has(ci)}" onmousedown="event.preventDefault()" onclick="cbxT(${ci})"><span>${esc(cshort(ci))}</span></div>`).join("")+`</div>`})}
