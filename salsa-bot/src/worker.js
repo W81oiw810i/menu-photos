@@ -66,6 +66,12 @@ const L = {
 };
 const T = (lang) => L[lang] || L.en;
 const FLAV_TH = ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"];
+const IG = "https://www.instagram.com/salsamexicanapatong/", FB = "https://www.facebook.com/Salsamexicanapatong";
+const SOCIAL = {
+  ru: `Будем на связи! 🌮\n\nПодпишитесь на <a href="${IG}">Salsa Mexicana в Instagram</a> и <a href="${FB}">Salsa Mexicana в Facebook</a> - там мы первыми показываем:\n🔥 акции и скидки\n🌯 новые блюда\n🎉 вечеринки и мероприятия`,
+  en: `Let's stay in touch! 🌮\n\nFollow <a href="${IG}">Salsa Mexicana on Instagram</a> and <a href="${FB}">Salsa Mexicana on Facebook</a> to be the first to see:\n🔥 deals and discounts\n🌯 new dishes\n🎉 parties and events`,
+  th: `ติดตามเราไว้นะคะ 🌮\n\nกดติดตาม <a href="${IG}">Salsa Mexicana บน Instagram</a> และ <a href="${FB}">Salsa Mexicana บน Facebook</a> แล้วคุณจะเห็นก่อนใคร:\n🔥 โปรโมชั่นและส่วนลด\n🌯 เมนูใหม่\n🎉 ปาร์ตี้และอีเวนต์`,
+};
 
 const DESSERTS = [
   { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake_v2.jpg" },
@@ -165,6 +171,7 @@ export class Store {
         if (t.type === "expire") await this.s.delete("o:" + t.id);
         if (t.type === "dessert") await this.offerDessert(t.chat);
         if (t.type === "review") await this.askReview(t.chat);
+        if (t.type === "social") await this.askSocial(t.chat);
       } catch (e) { console.log("task error", e && e.stack); }
     }
   }
@@ -360,6 +367,14 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     return tg(this.env, "sendMessage", { chat_id: chat, text: T(lang).waiterOk, reply_markup: this.guestKb(lang) });
   }
 
+  async askSocial(chat) {
+    const st = (await this.s.get("u:" + chat)) || {};
+    if (st.socialAsked) return;
+    st.socialAsked = 1; await this.s.put("u:" + chat, st);
+    const lang = st.lang || "en";
+    return tg(this.env, "sendMessage", { chat_id: chat, parse_mode: "HTML", text: SOCIAL[lang] || SOCIAL.en, link_preview_options: { is_disabled: true } });
+  }
+
   async reviewShot(chat, m, st, lang) {
     const t = T(lang), k = await this.s.get("kitchen");
     const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
@@ -388,6 +403,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     const lang = st.lang || "en", t = T(lang);
     const g = { text: "⭐ Google", url: this.env.GOOGLE_REVIEW }, y = { text: "⭐ Яндекс Карты", url: this.env.YANDEX_REVIEW };
     const row = lang === "ru" ? [y, g] : [g];
+    await this.addTask({ at: Date.now() + Number(this.env.SOCIAL_SEC || 600) * 1000, type: "social", chat });
     const pic = (this.env.IMG_BASE || "") + "dessert_icecream.jpg";
     const r = await tg(this.env, "sendPhoto", { chat_id: chat, photo: pic, caption: t.reviewQ, reply_markup: { inline_keyboard: [row] } });
     if (!r.ok) await tg(this.env, "sendMessage", { chat_id: chat, text: t.reviewQ, reply_markup: { inline_keyboard: [row] } });
