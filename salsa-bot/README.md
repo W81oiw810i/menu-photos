@@ -20,3 +20,10 @@ The same worker also serves a LINE Official Account.
 Guests send the order code `#<id>` from the menu (line.me/R/oaMessage link). The kitchen stays in the Telegram group.
 Timings: review request `REVIEW_SEC` after the kitchen presses "accepted", social links `SOCIAL_SEC` after the review screenshot.
 LINE counts push messages (kitchen accepted, review request, social links) against the monthly plan quota; replies are free.
+
+## Staff -> guest messages
+
+- Every kitchen-group message about a guest (order, waiter, bill, screenshot, question) is linked to that guest.
+- Quick buttons under orders and waiter calls: "15 min", "Not available", "Coming to the table" - the guest gets a ready phrase in their language.
+- Staff can **Reply** to any of these messages with free text (Thai is fine): the bot translates it to the guest's language (AI) and sends it to Telegram/LINE.
+- For 15 minutes after a staff message the guest's answers go to the kitchen group (with a Thai translation) instead of the AI.
