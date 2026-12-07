@@ -244,7 +244,7 @@ export class Store {
     if (wm) return this.callWaiter(chat, m.from, wm[1], wm[2] || lang);
     if (start && start[1]) return this.takeOrder(chat, m.from, start[1]);
     if (start || /^\/menu/.test(text)) {
-      return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: this.env.MENU_URL }]] });
+      return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat) }]] });
     }
     if (m.photo && m.photo.length) return this.reviewShot(chat, m.from, st, lang, { tg: m.photo[m.photo.length - 1].file_id });
     return this.onText(chat, m.from, st, text, lang);
@@ -303,6 +303,13 @@ export class Store {
     for (let i = 0; i < rest.length; i += 5) await lineApi(this.env, "/v2/bot/message/push", { to: c.chat.slice(2), messages: rest.slice(i, i + 5) });
   }
 
+  // menu link with the guest's table, so the menu does not ask for it again
+  async menuUrl(chat) {
+    const st = (await this.s.get("u:" + chat)) || {};
+    const tbl = String(st.table || "").replace(/\D/g, "");
+    return this.env.MENU_URL + (tbl ? (this.env.MENU_URL.includes("?") ? "&" : "?") + "table=" + tbl : "");
+  }
+
   // ---------- send to a guest (Telegram or LINE) ----------
   // m: { text, html, photo, kb: [[{t, d} | {t, u}]], gk: lang (guest buttons: waiter / bill / menu) }
   async out(chat, m) {
@@ -312,7 +319,7 @@ export class Store {
       return lineApi(this.env, "/v2/bot/message/push", { to: String(chat).slice(2), messages: [msg] });
     }
     const rows = (m.kb || []).map((r) => r.map((b) => (b.u ? { text: b.t, url: b.u } : { text: b.t, callback_data: b.d })));
-    if (m.gk) { const t = T(m.gk); rows.push([{ text: t.waiterBtn, callback_data: "w" }, { text: t.billBtn, callback_data: "b" }], [{ text: t.menuBtn, url: this.env.MENU_URL }]); }
+    if (m.gk) { const t = T(m.gk); rows.push([{ text: t.waiterBtn, callback_data: "w" }, { text: t.billBtn, callback_data: "b" }], [{ text: t.menuBtn, url: await this.menuUrl(chat) }]); }
     const extra = { ...(rows.length ? { reply_markup: { inline_keyboard: rows } } : {}), ...(m.html ? { parse_mode: "HTML" } : {}) };
     if (m.photo) {
       const r = await tg(this.env, "sendPhoto", { chat_id: chat, photo: m.photo, caption: m.text, ...extra });
@@ -327,7 +334,7 @@ export class Store {
     if (om) return this.takeOrder(chat, from, om[1].toLowerCase());
     const wm = text.match(/#w(\d{1,4})(ru|en|th)?(?![0-9a-z])/i);
     if (wm) return this.callWaiter(chat, from, wm[1], wm[2] || lang);
-    if (/^\/start/.test(text)) return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: this.env.MENU_URL, p: 1 }]], gk: lang });
+    if (/^\/start/.test(text)) return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat), p: 1 }]], gk: lang });
     if (/^\/reset/.test(text)) {
       const keep = { name: st.name, friend: st.friend };
       await this.s.put("u:" + chat, keep);
@@ -593,7 +600,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       if (data === "b") await this.addTask({ at: Date.now() + 60e3, type: "review", chat });
       return;
     }
-    if (data === "m") return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: this.env.MENU_URL, p: 1 }]] });
+    if (data === "m") return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat), p: 1 }]] });
     if (data.startsWith("p:")) {
       const pend = st.pend; delete st.pend; await this.s.put("u:" + chat, st);
       const okT = { ru: ["✅ Добавлено, передал на кухню!", "Хорошо, отменил."], en: ["✅ Added and sent to the kitchen!", "OK, cancelled."], th: ["✅ เพิ่มแล้ว ส่งเข้าครัวแล้วค่ะ", "ยกเลิกแล้วค่ะ"] }[lang] || ["✅ Added!", "OK, cancelled."];
