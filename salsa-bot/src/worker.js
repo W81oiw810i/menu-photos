@@ -322,6 +322,14 @@ export class Store {
     for (let i = 0; i < rest.length; i += 5) await lineApi(this.env, "/v2/bot/message/push", { to: c.chat.slice(2), messages: rest.slice(i, i + 5) });
   }
 
+  // review request REVIEW_SEC after the staff reacted to the order (accepted or any quick reply), once per order
+  async planReview(guest) {
+    const st = (await this.s.get("u:" + guest)) || {};
+    if (st.reviewPlanned) return;
+    st.reviewPlanned = 1; await this.s.put("u:" + guest, st);
+    await this.addTask({ at: Date.now() + Number(this.env.REVIEW_SEC || 600) * 1000, type: "review", chat: guest });
+  }
+
   // send to the kitchen group and remember which guest the message is about (for staff replies)
   async km(guest, method, body) {
     const r = await tg(this.env, method, body);
@@ -532,7 +540,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (!st.visitAt || Date.now() - st.visitAt > Number(this.env.VISIT_GAP_MIN || 180) * 6e4) {
       st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked; delete st.giftDone; delete st.socialAsked; delete st.socialPlanned;
     }
-    st.lang = lang; st.table = o.table; st.orders = (st.orders || 0) + 1;
+    st.lang = lang; st.table = o.table; st.orders = (st.orders || 0) + 1; delete st.reviewPlanned;
     await this.s.put("u:" + chat, st);
 
     const t = T(lang);
@@ -643,8 +651,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       await tg(this.env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: `✅ รับแล้ว - ${by}`, callback_data: "x" }], ...qkb(guest)] } });
       const st = (await this.s.get("u:" + guest)) || {};
       await this.out(guest, { text: T(st.lang).kitchenOk });
-      // review request REVIEW_SEC after acceptance
-      await this.addTask({ at: Date.now() + Number(this.env.REVIEW_SEC || 600) * 1000, type: "review", chat: guest });
+      await this.planReview(guest);
       return;
     }
     if (data === "x") return;
@@ -656,6 +663,12 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       await this.out(guest, { text: gl === "th" ? QUICK_TH[code] : ph[gl] || ph.en, gk: gl });
       st.staffAt = Date.now(); await this.s.put("u:" + guest, st);
       const by = esc([from.first_name, from.last_name].filter(Boolean).join(" "));
+      // a quick reply on an order that was not accepted yet counts as "accepted"
+      const kb = (msg.reply_markup && msg.reply_markup.inline_keyboard) || [];
+      if (kb.length && kb[0][0] && String(kb[0][0].callback_data || "").startsWith("a:")) {
+        await tg(this.env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: `✅ รับแล้ว - ${by}`, callback_data: "x" }], ...qkb(guest)] } });
+      }
+      await this.planReview(guest);
       await this.km(guest, "sendMessage", { chat_id: msg.chat.id, reply_to_message_id: msg.message_id, text: `📨 ส่งแล้ว / Отправлено: ${ph.th} - ${by}` });
       return;
     }
