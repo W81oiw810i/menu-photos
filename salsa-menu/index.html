@@ -181,6 +181,7 @@ input.f:focus,textarea.f:focus{border-color:var(--acc)}
 .dhero{width:min(100%,560px,72vh)!important;margin:0 auto!important}.dhero .dimg{width:100%!important}
 #sendBtn.busy{opacity:.75}#sendBtn.busy i{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .desc,.dbody>p{white-space:pre-line}
+html.pgcov #home,html.pgcov .nav{visibility:hidden}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -275,8 +276,8 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)");
 const EO="cubic-bezier(0.23,1,0.32,1)",ED="cubic-bezier(0.32,0.72,0,1)";
 function enter(el,from,dur,ease){el.getAnimations().forEach(a=>a.cancel());return el.animate([RM.matches?{opacity:0}:from,{opacity:1,transform:"none"}],{duration:RM.matches?150:dur,easing:ease})}
 function leave(el,to,dur,ease){el.getAnimations().forEach(a=>a.cancel());return el.animate([{opacity:1,transform:"none"},RM.matches?{opacity:0}:to],{duration:RM.matches?120:dur,easing:ease,fill:"forwards"}).finished}
-function showPage(el){el.classList.add("show");enter(el,{opacity:0,transform:"translateY(24px)"},300,ED)}
-function hidePage(el){if(!el.classList.contains("show"))return;leave(el,{opacity:0,transform:"translateY(24px)"},200,EO).then(()=>{el.classList.remove("show");el.getAnimations().forEach(a=>a.cancel())}).catch(()=>{})}
+function showPage(el){el.classList.add("show");const an=enter(el,{opacity:0,transform:"translateY(24px)"},300,ED);(an&&an.finished?an.finished:Promise.resolve()).then(()=>{if(el.classList.contains("show"))document.documentElement.classList.add("pgcov")}).catch(()=>{})}
+function hidePage(el){if(!el.classList.contains("show"))return;if(![...document.querySelectorAll(".page.show")].some(p=>p!==el))document.documentElement.classList.remove("pgcov");leave(el,{opacity:0,transform:"translateY(24px)"},200,EO).then(()=>{el.classList.remove("show");el.getAnimations().forEach(a=>a.cancel())}).catch(()=>{})}
 const fmt=n=>n.toLocaleString("ru-RU").replace(/[ ,]/g," ")+" "+CONFIG.currency;
 const vname=l=>lang=="th"?(V_TH[l]||V_EN[l]||l):lang=="en"?(V_EN[l]||l):l;
 const iname=it=>lang=="ru"?it.n:lang=="th"?(it.t||it.e):it.e;
