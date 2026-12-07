@@ -466,7 +466,12 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
 
     const t = T(lang);
     await this.out(chat, { text: (o.guest ? o.guest + "\n\n" : "") + t.accepted, gk: lang });
-    if (isLine(chat) && !st.friend && this.env.LINE_ID) await this.out(chat, { text: t.friendQ, kb: [[{ t: t.addFriend, u: `https://line.me/R/ti/p/${this.env.LINE_ID}`, p: 1 }]] });
+    if (isLine(chat) && !st.friend && this.env.LINE_ID) {
+      // profile API answers only for friends: if it works, the guest is already a friend
+      const p = await lineGet(this.env, "/v2/bot/profile/" + String(chat).slice(2));
+      if (p && p.userId) { st.friend = 1; await this.s.put("u:" + chat, st); }
+      else await this.out(chat, { text: t.friendQ, kb: [[{ t: t.addFriend, u: `https://line.me/R/ti/p/${encodeURIComponent(this.env.LINE_ID)}`, p: 1 }]] });
+    }
 
     const k = await this.s.get("kitchen");
     if (k) {
