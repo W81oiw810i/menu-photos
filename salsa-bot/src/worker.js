@@ -530,7 +530,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     const st = (await this.s.get("u:" + chat)) || {};
     // new visit -> allow dessert / review again
     if (!st.visitAt || Date.now() - st.visitAt > Number(this.env.VISIT_GAP_MIN || 180) * 6e4) {
-      st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked; delete st.giftDone;
+      st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked; delete st.giftDone; delete st.socialAsked; delete st.socialPlanned;
     }
     st.lang = lang; st.table = o.table; st.orders = (st.orders || 0) + 1;
     await this.s.put("u:" + chat, st);
