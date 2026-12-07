@@ -327,6 +327,7 @@ export class Store {
     if (om) return this.takeOrder(chat, from, om[1].toLowerCase());
     const wm = text.match(/#w(\d{1,4})(ru|en|th)?(?![0-9a-z])/i);
     if (wm) return this.callWaiter(chat, from, wm[1], wm[2] || lang);
+    if (/^\/start/.test(text)) return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: this.env.MENU_URL, p: 1 }]], gk: lang });
     if (/^\/reset/.test(text)) {
       const keep = { name: st.name, friend: st.friend };
       await this.s.put("u:" + chat, keep);
@@ -355,6 +356,8 @@ export class Store {
 Rules:
 - Reply in the guest's language (${lang === "ru" ? "Russian" : lang === "th" ? "Thai" : "English"} unless the guest clearly writes in another language). Warm and short. No markdown (no *, #, **).
 - Formatting: whenever you mention 2 or more dishes, drinks or options, DO NOT list them inside "reply". Put a short intro in "reply", each option as a separate string in "list" (format "Name - price ฿", variants "Name - 120 / 190 ฿", max 8, pick the most relevant), and the closing question in "outro". A single item or a simple answer: only "reply", 1-2 sentences.
+- Layout of "reply": if it is longer than 2 sentences, split it into short paragraphs of 1-2 sentences separated by an empty line (\n\n), one idea per paragraph (e.g. what you can help with / the ice-cream gift / waiter and bill buttons / closing question). Never one long block of text.
+- Emoji: at most 1-2 per message and only where they add meaning (e.g. 🍨 next to the ice-cream gift). No emoji at the start of every paragraph, no decorative rows of emoji.
 - Only talk about the restaurant, its menu, the order and the visit. Politely decline anything unrelated.
 - Use ONLY dishes and prices from the MENU below. Never invent dishes, prices, ingredients you don't see, opening hours, discounts or promotions. Prices are in Thai baht (฿). Payment is to the waiter.
 - If you don't know something (allergens beyond the description, hours, Wi-Fi, parking, booking, anything about staff), say you will ask the staff and put a short Thai note for them in "staff".
