@@ -15,13 +15,17 @@ AI_MODEL = "claude-haiku-5-5"
 IMG_BASE = "https://w81oiw810i.github.io/menu-photos/salsa/"
 BOT_USERNAME = "SalsaMexicanaBot"
 MENU_URL = "https://w81oiw810i.github.io/menu-photos/salsa-menu-bot/"
-# minutes after order (demo values; real: 25 and 70)
 # dessert upsell switched off (set UPSELL = "1" to enable)
 UPSELL = "0"
 DESSERT_MIN = "2"
+# review request: seconds after the kitchen presses "accepted" (demo 10, real ~3600)
+REVIEW_SEC = "10"
+# fallback when no kitchen group is set: minutes after the order
 REVIEW_MIN = "1"
-# social follow message: seconds after review request (demo 10, real 600)
+# social follow message: seconds after the guest sends the review screenshot (demo 10, real 600)
 SOCIAL_SEC = "10"
+# LINE Official Account ID with @ (e.g. "@123abcde"); empty = LINE switched off
+LINE_ID = ""
 # new visit after this many minutes since the first order (demo 10, real 180)
 VISIT_GAP_MIN = "2"
 GOOGLE_REVIEW = "https://www.google.com/maps/place/Salsa+Mexicana/@7.9207092,98.277417,17z/data=!4m8!3m7!1s0x30503a58999398eb:0x7b027db3bed92de7!8m2!3d7.9207092!4d98.2799919!9m1!1b1!16s%2Fg%2F11c1g4z0wg"
