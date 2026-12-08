@@ -18,11 +18,11 @@ MENU_URL = "https://w81oiw810i.github.io/menu-photos/salsa-menu-obsidian/"
 # dessert upsell switched off (set UPSELL = "1" to enable)
 UPSELL = "0"
 DESSERT_MIN = "2"
-# review request: seconds after the kitchen presses "accepted" (demo 10, real ~3600)
+# (review module removed)
 REVIEW_SEC = "10"
 # fallback when no kitchen group is set: minutes after the order
 REVIEW_MIN = "1"
-# social follow message: seconds after the guest sends the review screenshot (demo 10, real 600)
+# "follow us" message: seconds after the kitchen accepted the order or pressed a quick button (demo 10)
 SOCIAL_SEC = "10"
 # LINE Official Account ID with @ (e.g. "@123abcde"); empty = LINE switched off
 LINE_ID = "@705ykxen"

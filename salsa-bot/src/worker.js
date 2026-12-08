@@ -1,7 +1,7 @@
 // Salsa Mexicana - order bot for Telegram and LINE (demo)
 // Flow: menu -> POST /order -> Telegram (t.me/<bot>?start=<id>) or LINE (oaMessage with "#<id>")
 //       -> guest confirmation + Telegram kitchen group -> kitchen presses "accepted"
-//       -> review request (REVIEW_SEC after accept) -> screenshot -> flavour -> social links (SOCIAL_SEC after screenshot)
+//       -> social links (SOCIAL_SEC after the staff accepted / pressed a quick button, once per visit)
 // Secrets (set in Cloudflare dashboard, never in code):
 //   BOT_TOKEN, ANTHROPIC_API_KEY (optional, enables AI), LINE_TOKEN + LINE_SECRET (optional, enables LINE)
 import MENU_TXT from "./menu.txt";
@@ -76,9 +76,9 @@ const T = (lang) => L[lang] || L.en;
 const FLAV_TH = ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"];
 const IG = "https://www.instagram.com/salsamexicanapatong/", FB = "https://www.facebook.com/Salsamexicanapatong";
 const SOCIAL = {
-  ru: `Будем на связи! 🌮\n\nПодпишитесь на <a href="${IG}">Salsa Mexicana в Instagram</a> и <a href="${FB}">Salsa Mexicana в Facebook</a> - там мы первыми показываем:\n🔥 акции и скидки\n🌯 новые блюда\n🎉 вечеринки и мероприятия`,
-  en: `Let's stay in touch! 🌮\n\nFollow <a href="${IG}">Salsa Mexicana on Instagram</a> and <a href="${FB}">Salsa Mexicana on Facebook</a> to be the first to see:\n🔥 deals and discounts\n🌯 new dishes\n🎉 parties and events`,
-  th: `ติดตามเราไว้นะคะ 🌮\n\nกดติดตาม <a href="${IG}">Salsa Mexicana บน Instagram</a> และ <a href="${FB}">Salsa Mexicana บน Facebook</a> แล้วคุณจะเห็นก่อนใคร:\n🔥 โปรโมชั่นและส่วนลด\n🌯 เมนูใหม่\n🎉 ปาร์ตี้และอีเวนต์`,
+  ru: "Спасибо за заказ! ❤️\nОн уже готовится и скоро будет у вас на столе.\n\nПока ждёте, подпишитесь на Salsa Mexicana в социальных сетях 😉\nТам мы первыми рассказываем об акциях, новых блюдах и вечеринках.",
+  en: "Thank you for your order! ❤️\nIt's already being prepared and will be on your table soon.\n\nWhile you wait, follow Salsa Mexicana on social media 😉\nThat's where we share deals, new dishes and parties first.",
+  th: "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nอาหารกำลังเตรียมและจะเสิร์ฟที่โต๊ะเร็วๆ นี้ค่ะ\n\nระหว่างรอ ฝากกดติดตาม Salsa Mexicana บนโซเชียลมีเดียด้วยนะคะ 😉\nเราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นั่นก่อนใครค่ะ",
 };
 
 const DESSERTS = [
@@ -226,7 +226,7 @@ export class Store {
       try {
         if (t.type === "expire") await this.s.delete("o:" + t.id);
         if (t.type === "dessert") await this.offerDessert(t.chat);
-        if (t.type === "review") await this.askReview(t.chat);
+        // "review" tasks: ice-cream-for-review module removed, old queued tasks are ignored
         if (t.type === "social") await this.askSocial(t.chat);
       } catch (e) { console.log("task error", e && e.stack); }
     }
@@ -322,12 +322,12 @@ export class Store {
     for (let i = 0; i < rest.length; i += 5) await lineApi(this.env, "/v2/bot/message/push", { to: c.chat.slice(2), messages: rest.slice(i, i + 5) });
   }
 
-  // review request REVIEW_SEC after the staff reacted to the order (accepted or any quick reply), once per order
+  // "follow us" message SOCIAL_SEC after the staff reacted to the order (accepted or any quick reply), once per visit
   async planReview(guest) {
     const st = (await this.s.get("u:" + guest)) || {};
-    if (st.reviewPlanned) return;
-    st.reviewPlanned = 1; await this.s.put("u:" + guest, st);
-    await this.addTask({ at: Date.now() + Number(this.env.REVIEW_SEC || 600) * 1000, type: "review", chat: guest });
+    if (st.socialPlanned || st.socialAsked) return;
+    st.socialPlanned = 1; await this.s.put("u:" + guest, st);
+    await this.addTask({ at: Date.now() + Number(this.env.SOCIAL_SEC || 10) * 1000, type: "social", chat: guest });
   }
 
   // send to the kitchen group and remember which guest the message is about (for staff replies)
@@ -435,8 +435,8 @@ export class Store {
 Rules:
 - Reply in the guest's language (${lang === "ru" ? "Russian" : lang === "th" ? "Thai" : "English"} unless the guest clearly writes in another language). Warm and short. No markdown (no *, #, **).
 - Formatting: whenever you mention 2 or more dishes, drinks or options, DO NOT list them inside "reply". Put a short intro in "reply", each option as a separate string in "list" (format "Name - price ฿", variants "Name - 120 / 190 ฿", max 8, pick the most relevant), and the closing question in "outro". A single item or a simple answer: only "reply", 1-2 sentences.
-- Layout of "reply": if it is longer than 2 sentences, split it into short paragraphs of 1-2 sentences separated by an empty line (\n\n), one idea per paragraph (e.g. what you can help with / the ice-cream gift / waiter and bill buttons / closing question). Never one long block of text.
-- Emoji: at most 1-2 per message and only where they add meaning (e.g. 🍨 next to the ice-cream gift). No emoji at the start of every paragraph, no decorative rows of emoji.
+- Layout of "reply": if it is longer than 2 sentences, split it into short paragraphs of 1-2 sentences separated by an empty line (\n\n), one idea per paragraph (e.g. what you can help with / waiter and bill buttons / closing question). Never one long block of text.
+- Emoji: at most 1-2 per message and only where they add meaning (e.g. 🌮 next to a dish). No emoji at the start of every paragraph, no decorative rows of emoji.
 - Only talk about the restaurant, its menu, the order and the visit. Politely decline anything unrelated.
 - Use ONLY dishes and prices from the MENU below. Never invent dishes, prices, ingredients you don't see, opening hours, discounts or promotions. Prices are in Thai baht (฿). Payment is to the waiter.
 - If you don't know something (allergens beyond the description, hours, Wi-Fi, parking, booking, anything about staff), say you will ask the staff and put a short Thai note for them in "staff".
@@ -444,7 +444,7 @@ Rules:
 - You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
 - If the guest asks for a waiter or the bill, tell them to press the button below.
 RESTAURANT INFO (true facts you may use):
-- 🍨 FREE ICE CREAM FOR A REVIEW: the guest leaves a review on Google Maps or Yandex Maps, sends a screenshot of the review to this chat, then picks a flavour - vanilla, chocolate or strawberry - and staff bring it to the table. Ice cream is not sold separately, it is only this gift. When asked, explain these steps and say the review buttons were/will be sent in this chat; the guest can send the screenshot here any time.
+- There are no ice-cream or review promotions now; do not promise any gifts.
 - Specials: Frozen lime Margarita (with salted rim), Sizzling Fajitas (our Mexican bestseller), Tom Yum Goong (authentic Thai soup with shrimp).
 ${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
 Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
@@ -566,7 +566,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       await this.addTask({ at: now + Number(this.env.DESSERT_MIN || 25) * 6e4, type: "dessert", chat });
     }
     // review request: REVIEW_SEC after the kitchen presses "accepted"; without a kitchen group - REVIEW_MIN after the order
-    if (!k) await this.addTask({ at: now + Number(this.env.REVIEW_MIN || 70) * 6e4, type: "review", chat });
+    if (!k) await this.planReview(chat);
   }
 
   async callWaiter(chat, from, table, lang) {
@@ -582,13 +582,13 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (st.socialAsked) return;
     st.socialAsked = 1; await this.s.put("u:" + chat, st);
     const lang = st.lang || "en";
-    return this.out(chat, { html: true, text: SOCIAL[lang] || SOCIAL.en, ...(isLine(chat) ? { kb: [[{ t: "📸 Instagram", u: IG, p: 1 }], [{ t: "👍 Facebook", u: FB }]] } : {}) });
+    return this.out(chat, { text: SOCIAL[lang] || SOCIAL.en, kb: [[{ t: "📸 Instagram", u: IG, p: 1 }, { t: "👍 Facebook", u: FB }]] });
   }
 
   async reviewShot(chat, from, st, lang, src) {
     const t = T(lang), k = await this.s.get("kitchen");
     const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
-    const cap = `📸 ${tbl}: สกรีนช็อตรีวิว (ตรวจสอบก่อนให้ไอศกรีม)\n👤 ${this.who(from, chat)}`;
+    const cap = `📸 ${tbl}: รูปจากลูกค้า\n👤 ${this.who(from, chat)}`;
     if (k && src.tg) await this.km(chat, "sendPhoto", { chat_id: k, photo: src.tg, parse_mode: "HTML", caption: cap });
     if (k && src.line) {
       let sent = false;
@@ -605,13 +605,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       } catch (e) { console.log("line image", e && e.stack); }
       if (!sent) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: cap + "\n(รูปโหลดไม่สำเร็จ / image not loaded)" });
     }
-    // social links: SOCIAL_SEC after the screenshot (once per guest)
-    if (!st.socialAsked && !st.socialPlanned) {
-      st.socialPlanned = 1; await this.s.put("u:" + chat, st);
-      await this.addTask({ at: Date.now() + Number(this.env.SOCIAL_SEC || 600) * 1000, type: "social", chat });
-    }
-    return this.out(chat, { text: t.shotQ, kb: t.flavors.map((f, i) => [{ t: "🍨 " + f, d: "f:" + i, p: i === 0 }]) });
+    return this.out(chat, { text: t.free, gk: lang });
   }
+
 
   async offerDessert(chat) {
     if (isLine(chat)) return;
@@ -686,7 +682,6 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (data === "w" || data === "b") {
       if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}: เรียกพนักงาน` : `🧾 ${tbl}: ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [qkb(chat)[1]] } });
       await this.out(chat, { text: data === "w" ? t.waiterOk : t.billOk });
-      if (data === "b") await this.addTask({ at: Date.now() + 60e3, type: "review", chat });
       return;
     }
     if (data === "m") return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat), p: 1 }]] });
