@@ -109,7 +109,7 @@ const QUICK_TH = {
 const qkb = (g) => [[{ text: "⏱ 15 นาที / 15 мин", callback_data: "q:t:" + g }, { text: "❌ หมด / Нет в наличии", callback_data: "q:n:" + g }], [{ text: "🙋 ไปที่โต๊ะ / Иду к столу", callback_data: "q:c:" + g }]];
 const LANG_NAME = { ru: "Russian", en: "English", th: "Thai" };
 // always-visible guest buttons: LINE rich menu (image) and Telegram reply keyboard
-const RM_VER = "v1";
+const RM_VER = "v2";
 const LINKBTN = {
   ig: { label: "📸 Instagram", open: { ru: "Salsa Mexicana в Instagram 👇", en: "Salsa Mexicana on Instagram 👇", th: "Salsa Mexicana บน Instagram 👇" }, btn: "📸 Instagram" },
   fb: { label: "👍 Facebook", open: { ru: "Salsa Mexicana в Facebook 👇", en: "Salsa Mexicana on Facebook 👇", th: "Salsa Mexicana บน Facebook 👇" }, btn: "👍 Facebook" },
@@ -339,18 +339,14 @@ export class Store {
       for (const lg of ["ru", "en", "th"]) {
         const t = T(lg);
         const W = [0, 833, 1666], w = [833, 833, 834];
-        const cell = (i, action) => ({ bounds: { x: W[i % 3], y: i < 3 ? 0 : 843, width: w[i % 3], height: 843 }, action });
+        const cell = (i, action) => ({ bounds: { x: W[i], y: 0, width: w[i], height: 843 }, action });
         const pb = (d, label) => ({ type: "postback", data: d, label: label.slice(0, 20), displayText: label });
-        const uri = (code, label) => ({ type: "uri", uri: this.linkUrl(code), label });
-        const areas = [
-          cell(0, uri("ig", "Instagram")), cell(1, uri("fb", "Facebook")), cell(2, uri("go", "Google Maps")),
-          cell(3, lg === "ru" ? uri("ya", "Yandex Maps") : pb("m", t.menuBtn)),
-          cell(4, pb("w", t.waiterBtn)), cell(5, pb("b", t.billBtn)),
-        ];
-        const r = await lineApi(this.env, "/v2/bot/richmenu", { size: { width: 2500, height: 1686 }, selected: true, name: "salsa-" + RM_VER + "-" + lg, chatBarText: { ru: "Кнопки", en: "Buttons", th: "ปุ่มลัด" }[lg], areas });
+        // only working buttons; social / review links come in the "thank you" message
+        const areas = [cell(0, pb("w", t.waiterBtn)), cell(1, pb("m", t.menuBtn)), cell(2, pb("b", t.billBtn))];
+        const r = await lineApi(this.env, "/v2/bot/richmenu", { size: { width: 2500, height: 843 }, selected: true, name: "salsa-" + RM_VER + "-" + lg, chatBarText: { ru: "Кнопки", en: "Buttons", th: "ปุ่มลัด" }[lg], areas });
         if (!r.ok) throw new Error("create " + r.t);
         const id = JSON.parse(r.t).richMenuId;
-        const img = await fetch((this.env.ASSET_BASE || "https://w81oiw810i.github.io/menu-photos/assets/") + "richmenu_" + lg + ".jpg");
+        const img = await fetch((this.env.ASSET_BASE || "https://w81oiw810i.github.io/menu-photos/assets/") + "richmenu2_" + lg + ".jpg");
         if (!img.ok) throw new Error("image " + img.status);
         const up = await fetch((this.env.LINE_DATA_API || "https://api-data.line.me") + "/v2/bot/richmenu/" + id + "/content", {
           method: "POST", headers: { "Content-Type": "image/jpeg", Authorization: "Bearer " + this.env.LINE_TOKEN }, body: await img.arrayBuffer(),
@@ -360,6 +356,12 @@ export class Store {
       }
       await lineApi(this.env, "/v2/bot/user/all/richmenu/" + ids.en, {});
       await this.s.put(key, ids);
+      // remove the previous version's menus
+      const old = await this.s.get("rm:v1");
+      if (old) {
+        for (const id of Object.values(old)) await fetch((this.env.LINE_API || "https://api.line.me") + "/v2/bot/richmenu/" + id, { method: "DELETE", headers: { Authorization: "Bearer " + this.env.LINE_TOKEN } }).catch(() => {});
+        await this.s.delete("rm:v1");
+      }
       return ids;
     } catch (e) {
       console.log("richmenu", e && e.message);
@@ -453,9 +455,8 @@ export class Store {
       // persistent keyboard under the input field: always in front of the guest
       const t = T(m.gk);
       markup = { is_persistent: true, resize_keyboard: true, keyboard: [
-        [{ text: LINKBTN.ig.label }, { text: LINKBTN.fb.label }],
-        [{ text: LINKBTN.go.label }, { text: m.gk === "ru" ? LINKBTN.ya.label : t.menuBtn }],
         [{ text: t.waiterBtn }, { text: t.billBtn }],
+        [{ text: t.menuBtn }],
       ] };
     }
     const extra = { ...(markup ? { reply_markup: markup } : {}), ...(m.html ? { parse_mode: "HTML" } : {}) };
