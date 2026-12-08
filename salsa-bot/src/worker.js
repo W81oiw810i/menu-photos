@@ -318,7 +318,7 @@ export class Store {
       })) };
       msg = { type: "flex", altText: text.slice(0, 390) || "Salsa Mexicana", contents: b };
     }
-    if (m.gk && !this.rm) {
+    if (m.gk) {
       const t = T(m.gk);
       msg.quickReply = { items: [["w", t.waiterBtn], ["b", t.billBtn], ["m", t.menuBtn]].map(([d, l]) => ({ type: "action", action: { type: "postback", label: l.slice(0, 20), data: d, displayText: l } })) };
     }
@@ -673,7 +673,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     const lang = st.lang || "en";
     const kb = [[{ t: "📸 Instagram", u: IG, p: 1 }], [{ t: "👍 Facebook", u: FB }], [{ t: "⭐ Google Maps", u: this.env.GOOGLE_REVIEW }]];
     if (lang === "ru" && this.env.YANDEX_REVIEW) kb.push([{ t: "⭐ Яндекс Карты", u: this.env.YANDEX_REVIEW }]);
-    return this.out(chat, { text: SOCIAL[lang] || SOCIAL.en, kb });
+    return this.out(chat, { text: SOCIAL[lang] || SOCIAL.en, kb, gk: lang });
   }
 
   async reviewShot(chat, from, st, lang, src) {
@@ -737,7 +737,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       const by = esc([from.first_name, from.last_name].filter(Boolean).join(" "));
       await tg(this.env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: `✅ รับแล้ว - ${by}`, callback_data: "x" }], ...qkb(guest)] } });
       const st = (await this.s.get("u:" + guest)) || {};
-      await this.out(guest, { text: T(st.lang).kitchenOk });
+      await this.out(guest, { text: T(st.lang).kitchenOk, gk: st.lang || "en" });
       await this.planReview(guest);
       return;
     }
