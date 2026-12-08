@@ -393,6 +393,8 @@ export class Store {
   // "follow us" message SOCIAL_SEC after the staff reacted to the order (accepted or any quick reply), once per visit
   async planReview(guest) {
     const st = (await this.s.get("u:" + guest)) || {};
+    const gap = Number(this.env.VISIT_GAP_MIN || 180) * 6e4;
+    if (st.socialAt && Date.now() - st.socialAt > gap) { delete st.socialAsked; delete st.socialPlanned; delete st.socialAt; }
     if (st.socialPlanned || st.socialAsked) return;
     st.socialPlanned = 1; await this.s.put("u:" + guest, st);
     await this.addTask({ at: Date.now() + Number(this.env.SOCIAL_SEC || 10) * 1000, type: "social", chat: guest });
@@ -498,7 +500,8 @@ export class Store {
       }
     }
     if (text && !text.startsWith("/")) {
-      const det = /[\u0400-\u04FF]/.test(text) ? "ru" : /[\u0E00-\u0E7F]/.test(text) ? "th" : /[a-z]/i.test(text) ? "en" : null;
+      // Cyrillic / Thai script switches the language; Latin text alone (often a dish name like "Patron silver") does not
+      const det = /[\u0400-\u04FF]/.test(text) ? "ru" : /[\u0E00-\u0E7F]/.test(text) ? "th" : /[a-z]/i.test(text) && !st.lang ? "en" : null;
       if (det && det !== st.lang) { st.lang = det; await this.s.put("u:" + chat, st); }
       if (this.env.ANTHROPIC_API_KEY) return this.ai(chat, from, st, text, det || lang);
     }
@@ -666,7 +669,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
   async askSocial(chat) {
     const st = (await this.s.get("u:" + chat)) || {};
     if (st.socialAsked) return;
-    st.socialAsked = 1; await this.s.put("u:" + chat, st);
+    st.socialAsked = 1; st.socialAt = Date.now(); await this.s.put("u:" + chat, st);
     const lang = st.lang || "en";
     const kb = [[{ t: "📸 Instagram", u: IG, p: 1 }], [{ t: "👍 Facebook", u: FB }], [{ t: "⭐ Google Maps", u: this.env.GOOGLE_REVIEW }]];
     if (lang === "ru" && this.env.YANDEX_REVIEW) kb.push([{ t: "⭐ Яндекс Карты", u: this.env.YANDEX_REVIEW }]);
