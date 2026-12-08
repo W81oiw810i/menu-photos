@@ -108,6 +108,14 @@ const QUICK_TH = {
 };
 const qkb = (g) => [[{ text: "⏱ 15 นาที / 15 мин", callback_data: "q:t:" + g }, { text: "❌ หมด / Нет в наличии", callback_data: "q:n:" + g }], [{ text: "🙋 ไปที่โต๊ะ / Иду к столу", callback_data: "q:c:" + g }]];
 const LANG_NAME = { ru: "Russian", en: "English", th: "Thai" };
+// always-visible guest buttons: LINE rich menu (image) and Telegram reply keyboard
+const RM_VER = "v1";
+const LINKBTN = {
+  ig: { label: "📸 Instagram", open: { ru: "Salsa Mexicana в Instagram 👇", en: "Salsa Mexicana on Instagram 👇", th: "Salsa Mexicana บน Instagram 👇" }, btn: "📸 Instagram" },
+  fb: { label: "👍 Facebook", open: { ru: "Salsa Mexicana в Facebook 👇", en: "Salsa Mexicana on Facebook 👇", th: "Salsa Mexicana บน Facebook 👇" }, btn: "👍 Facebook" },
+  go: { label: "⭐ Google Maps", open: { ru: "Будем благодарны за отзыв в Google Maps ⭐", en: "We'd be grateful for a review on Google Maps ⭐", th: "ขอบคุณมากถ้าช่วยรีวิวเราบน Google Maps ค่ะ ⭐" }, btn: "⭐ Google Maps" },
+  ya: { label: "⭐ Яндекс Карты", open: { ru: "Будем благодарны за отзыв в Яндекс Картах ⭐", en: "We'd be grateful for a review on Yandex Maps ⭐", th: "ขอบคุณมากถ้าช่วยรีวิวเราบน Yandex Maps ค่ะ ⭐" }, btn: "⭐ Яндекс Карты" },
+};
 async function lineApi(env, path, body) {
   const r = await fetch((env.LINE_API || "https://api.line.me") + path, {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.LINE_TOKEN }, body: JSON.stringify(body),
@@ -286,6 +294,8 @@ export class Store {
       if (ev.type === "follow" || ev.type === "unfollow") { st.friend = ev.type === "follow" ? 1 : 0; await this.s.put("u:" + chat, st); }
       const from = { first_name: st.name };
       const lang = st.lang || "en";
+      this.rm = await this.linkRichMenu(chat, lang);
+      Object.assign(st, (await this.s.get("u:" + chat)) || {});
       if (ev.type === "follow") await this.out(chat, { text: T(lang).hello, gk: lang });
       else if (ev.type === "postback") await this.action(chat, from, (ev.postback && ev.postback.data) || "");
       else if (ev.type === "message" && ev.message) {
@@ -308,12 +318,68 @@ export class Store {
       })) };
       msg = { type: "flex", altText: text.slice(0, 390) || "Salsa Mexicana", contents: b };
     }
-    if (m.gk) {
+    if (m.gk && !this.rm) {
       const t = T(m.gk);
       msg.quickReply = { items: [["w", t.waiterBtn], ["b", t.billBtn], ["m", t.menuBtn]].map(([d, l]) => ({ type: "action", action: { type: "postback", label: l.slice(0, 20), data: d, displayText: l } })) };
     }
     return msg;
   }
+  linkUrl(code) {
+    return { ig: IG, fb: FB, go: this.env.GOOGLE_REVIEW, ya: this.env.YANDEX_REVIEW }[code];
+  }
+  // create the 3 language rich menus once (LINE), returns { ru, en, th } ids or null
+  async richMenus() {
+    const key = "rm:" + RM_VER;
+    const have = await this.s.get(key);
+    if (have) return have;
+    const fail = await this.s.get(key + ":fail");
+    if (fail && Date.now() - fail < 10 * 6e4) return null;
+    try {
+      const ids = {};
+      for (const lg of ["ru", "en", "th"]) {
+        const t = T(lg);
+        const W = [0, 833, 1666], w = [833, 833, 834];
+        const cell = (i, action) => ({ bounds: { x: W[i % 3], y: i < 3 ? 0 : 843, width: w[i % 3], height: 843 }, action });
+        const pb = (d, label) => ({ type: "postback", data: d, label: label.slice(0, 20), displayText: label });
+        const uri = (code, label) => ({ type: "uri", uri: this.linkUrl(code), label });
+        const areas = [
+          cell(0, uri("ig", "Instagram")), cell(1, uri("fb", "Facebook")), cell(2, uri("go", "Google Maps")),
+          cell(3, lg === "ru" ? uri("ya", "Yandex Maps") : pb("m", t.menuBtn)),
+          cell(4, pb("w", t.waiterBtn)), cell(5, pb("b", t.billBtn)),
+        ];
+        const r = await lineApi(this.env, "/v2/bot/richmenu", { size: { width: 2500, height: 1686 }, selected: true, name: "salsa-" + RM_VER + "-" + lg, chatBarText: { ru: "Кнопки", en: "Buttons", th: "ปุ่มลัด" }[lg], areas });
+        if (!r.ok) throw new Error("create " + r.t);
+        const id = JSON.parse(r.t).richMenuId;
+        const img = await fetch((this.env.ASSET_BASE || "https://w81oiw810i.github.io/menu-photos/assets/") + "richmenu_" + lg + ".jpg");
+        if (!img.ok) throw new Error("image " + img.status);
+        const up = await fetch((this.env.LINE_DATA_API || "https://api-data.line.me") + "/v2/bot/richmenu/" + id + "/content", {
+          method: "POST", headers: { "Content-Type": "image/jpeg", Authorization: "Bearer " + this.env.LINE_TOKEN }, body: await img.arrayBuffer(),
+        });
+        if (!up.ok) throw new Error("upload " + up.status + " " + (await up.text()).slice(0, 200));
+        ids[lg] = id;
+      }
+      await lineApi(this.env, "/v2/bot/user/all/richmenu/" + ids.en, {});
+      await this.s.put(key, ids);
+      return ids;
+    } catch (e) {
+      console.log("richmenu", e && e.message);
+      await this.s.put(key + ":fail", Date.now());
+      return null;
+    }
+  }
+  // show the rich menu in the guest's language; true if the guest has one
+  async linkRichMenu(chat, lang) {
+    if (!isLine(chat)) return false;
+    const ids = await this.richMenus();
+    if (!ids || !ids[lang]) return false;
+    const st = (await this.s.get("u:" + chat)) || {};
+    if (st.rm !== RM_VER + lang) {
+      const r = await lineApi(this.env, "/v2/bot/user/" + String(chat).slice(2) + "/richmenu/" + ids[lang], {});
+      if (r.ok) { st.rm = RM_VER + lang; await this.s.put("u:" + chat, st); }
+    }
+    return true;
+  }
+
   async flush() {
     const c = this.ctx; this.ctx = null;
     if (!c || !c.msgs.length) return;
@@ -382,8 +448,17 @@ export class Store {
       return lineApi(this.env, "/v2/bot/message/push", { to: String(chat).slice(2), messages: [msg] });
     }
     const rows = (m.kb || []).map((r) => r.map((b) => (b.u ? { text: b.t, url: b.u } : { text: b.t, callback_data: b.d })));
-    if (m.gk) { const t = T(m.gk); rows.push([{ text: t.waiterBtn, callback_data: "w" }, { text: t.billBtn, callback_data: "b" }], [{ text: t.menuBtn, url: await this.menuUrl(chat) }]); }
-    const extra = { ...(rows.length ? { reply_markup: { inline_keyboard: rows } } : {}), ...(m.html ? { parse_mode: "HTML" } : {}) };
+    let markup = rows.length ? { inline_keyboard: rows } : null;
+    if (m.gk && !rows.length) {
+      // persistent keyboard under the input field: always in front of the guest
+      const t = T(m.gk);
+      markup = { is_persistent: true, resize_keyboard: true, keyboard: [
+        [{ text: LINKBTN.ig.label }, { text: LINKBTN.fb.label }],
+        [{ text: LINKBTN.go.label }, { text: m.gk === "ru" ? LINKBTN.ya.label : t.menuBtn }],
+        [{ text: t.waiterBtn }, { text: t.billBtn }],
+      ] };
+    }
+    const extra = { ...(markup ? { reply_markup: markup } : {}), ...(m.html ? { parse_mode: "HTML" } : {}) };
     if (m.photo) {
       const r = await tg(this.env, "sendPhoto", { chat_id: chat, photo: m.photo, caption: m.text, ...extra });
       if (r.ok) return r;
@@ -393,6 +468,15 @@ export class Store {
 
   // ---------- text from a guest (both channels) ----------
   async onText(chat, from, st, text, lang) {
+    for (const [code, b] of Object.entries(LINKBTN)) {
+      if (text === b.label) return this.out(chat, { text: b.open[st.lang || lang] || b.open.en, kb: [[{ t: b.btn, u: this.linkUrl(code), p: 1 }]] });
+    }
+    for (const lg of ["ru", "en", "th"]) {
+      const t = T(lg);
+      if (text === t.waiterBtn) return this.action(chat, from, "w");
+      if (text === t.billBtn) return this.action(chat, from, "b");
+      if (text === t.menuBtn) return this.action(chat, from, "m");
+    }
     const om = text.match(/#([0-9a-f]{12})(?![0-9a-z])/i);
     if (om) return this.takeOrder(chat, from, om[1].toLowerCase());
     const wm = text.match(/#w(\d{1,4})(ru|en|th)?(?![0-9a-z])/i);
@@ -544,6 +628,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     await this.s.put("u:" + chat, st);
 
     const t = T(lang);
+    if (isLine(chat)) this.rm = await this.linkRichMenu(chat, lang);
     await this.out(chat, { text: (o.guest ? o.guest + "\n\n" : "") + t.accepted, gk: lang });
     if (isLine(chat) && !st.friend && this.env.LINE_ID) {
       // profile API answers only for friends: if it works, the guest is already a friend
