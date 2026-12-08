@@ -76,9 +76,9 @@ const T = (lang) => L[lang] || L.en;
 const FLAV_TH = ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"];
 const IG = "https://www.instagram.com/salsamexicanapatong/", FB = "https://www.facebook.com/Salsamexicanapatong";
 const SOCIAL = {
-  ru: "Спасибо за заказ! ❤️\nОн уже готовится и скоро будет у вас на столе.\n\nПока ждёте, подпишитесь на Salsa Mexicana в социальных сетях 😉\nТам мы первыми рассказываем об акциях, новых блюдах и вечеринках.",
-  en: "Thank you for your order! ❤️\nIt's already being prepared and will be on your table soon.\n\nWhile you wait, follow Salsa Mexicana on social media 😉\nThat's where we share deals, new dishes and parties first.",
-  th: "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nอาหารกำลังเตรียมและจะเสิร์ฟที่โต๊ะเร็วๆ นี้ค่ะ\n\nระหว่างรอ ฝากกดติดตาม Salsa Mexicana บนโซเชียลมีเดียด้วยนะคะ 😉\nเราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นั่นก่อนใครค่ะ",
+  ru: "Спасибо за заказ! ❤️\nОн уже готовится и скоро будет у вас на столе.\nПока ждёте, подпишитесь на Salsa Mexicana в соцсетях 😉\nТам мы первыми рассказываем об акциях, новых блюдах и вечеринках.\n\nА после ужина будем очень благодарны за лайк или отзыв на картах ⭐\n\nС любовью и заботой, коллектив ресторана Salsa Mexicana",
+  en: "Thank you for your order! ❤️\nIt's already being prepared and will be on your table soon.\nWhile you wait, follow Salsa Mexicana on social media 😉\nThat's where we share deals, new dishes and parties first.\n\nAnd after your meal, we'd be very grateful for a like or a review on the map ⭐\n\nWith love and care, the Salsa Mexicana team",
+  th: "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nอาหารกำลังเตรียมและจะเสิร์ฟที่โต๊ะเร็วๆ นี้ค่ะ\nระหว่างรอ ฝากกดติดตาม Salsa Mexicana บนโซเชียลมีเดียด้วยนะคะ 😉\nเราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นั่นก่อนใครค่ะ\n\nหลังทานเสร็จ ขอบคุณมากถ้าช่วยกดไลก์หรือรีวิวร้านบนแผนที่ให้เราค่ะ ⭐\n\nด้วยรักและใส่ใจ ทีมงานร้าน Salsa Mexicana",
 };
 
 const DESSERTS = [
@@ -582,7 +582,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (st.socialAsked) return;
     st.socialAsked = 1; await this.s.put("u:" + chat, st);
     const lang = st.lang || "en";
-    return this.out(chat, { text: SOCIAL[lang] || SOCIAL.en, kb: [[{ t: "📸 Instagram", u: IG, p: 1 }, { t: "👍 Facebook", u: FB }]] });
+    const kb = [[{ t: "📸 Instagram", u: IG, p: 1 }], [{ t: "👍 Facebook", u: FB }], [{ t: "⭐ Google Maps", u: this.env.GOOGLE_REVIEW }]];
+    if (lang === "ru" && this.env.YANDEX_REVIEW) kb.push([{ t: "⭐ Яндекс Карты", u: this.env.YANDEX_REVIEW }]);
+    return this.out(chat, { text: SOCIAL[lang] || SOCIAL.en, kb });
   }
 
   async reviewShot(chat, from, st, lang, src) {
