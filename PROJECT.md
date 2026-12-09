@@ -79,6 +79,8 @@ QR-меню на столе + заказ через мессенджер + бо�
 | `salsa-menu-new/`, `salsa-menu/` | версии только с WhatsApp |
 | `salsa/` | фото блюд `NNN_slug.jpg` (NNN = номер позиции +1) |
 | `assets/` | шрифты, иконки, картинки панели LINE `richmenu2_{ru,en,th}.jpg` |
+| `assets/salsa-brand.css` | **фирменный стиль**: цвета, шрифты, кнопки, карточки. Подключён к Obsidian-меню (класс `salsa-brand` на `<html>`) |
+| `brand/` | шпаргалка по фирменному стилю для людей (цвета, шрифты, соцсети, печать) |
 | `salsa-bot/` | код бота (Cloudflare Worker), README |
 | `src/` | исходники меню: шаблоны `page3/4/5.html`, `menu.json`, скрипты сборки |
 | `tools/` | `set_photo.py`, `set_desc.py`, генератор панели LINE |

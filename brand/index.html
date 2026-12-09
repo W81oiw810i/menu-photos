@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salsa Mexicana - фирменный стиль</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../assets/ui.css">
+<link rel="stylesheet" href="../assets/salsa-brand.css">
+<style>
+@font-face{font-family:"JetBrains Mono Variable";font-display:swap;font-weight:100 800;src:url("../assets/jbmono-latin.woff2") format("woff2-variations")}
+*{box-sizing:border-box}
+body{margin:0;background:var(--salsa-black);color:#FFF6E8;font:16px/1.55 var(--salsa-font-body);-webkit-font-smoothing:antialiased}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:44px 0;border-top:1px solid rgba(245,233,211,.08)}
+h1,h2{font-family:var(--salsa-font-display);text-transform:uppercase;font-weight:700;line-height:1.02;margin:0}
+h2{font-size:34px;margin:6px 0 18px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;color:#D9CBB8}
+.lead{font-size:18px;max-width:720px}
+small,.note{color:#A9977F;font-size:14px}
+code{font-family:var(--salsa-font-price);font-size:.92em;background:var(--salsa-coal-2);padding:2px 6px;border-radius:6px;color:var(--salsa-gold)}
+/* hero */
+.hero{padding:56px 0 40px;background:radial-gradient(900px 420px at 10% 0%,rgba(214,40,40,.35),transparent 60%),radial-gradient(700px 400px at 100% 10%,rgba(255,178,26,.15),transparent 60%)}
+.hero h1{font-size:clamp(48px,11vw,104px);letter-spacing:.005em}
+.hero h1 span{background:var(--salsa-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{color:#FFF6E8;text-decoration:none;border:1px solid rgba(245,233,211,.18);border-radius:999px;padding:7px 14px;font-size:14px}
+.toc a:hover{border-color:var(--salsa-orange);color:var(--salsa-orange)}
+/* grids */
+.g{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.box{background:var(--salsa-coal);border:1px solid rgba(245,233,211,.07);border-radius:20px;padding:20px}
+/* swatches */
+.sw .c{box-shadow:inset 0 -1px 0 rgba(245,233,211,.08)}
+.sw{border-radius:18px;overflow:hidden;background:var(--salsa-coal);border:1px solid rgba(245,233,211,.07)}
+.sw .c{height:110px;display:flex;align-items:flex-end;padding:12px;font:700 13px var(--salsa-font-price)}
+.sw .i{padding:12px 14px 14px}
+.sw b{display:block;font-size:16px}
+.sw .hex{font-family:var(--salsa-font-price);color:var(--salsa-gold);font-size:14px;cursor:pointer}
+.sw p{font-size:14px;margin:6px 0 0}
+.bar{display:flex;height:46px;border-radius:12px;overflow:hidden;margin:10px 0 6px}
+.bar div{display:flex;align-items:center;justify-content:center;font:700 12px var(--salsa-font-price);color:#fff}
+/* type */
+.type .sample{font-size:44px;line-height:1.05;margin:6px 0 10px}
+/* mockups */
+.mock{border-radius:16px;overflow:hidden;position:relative;color:#fff;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.m-post{aspect-ratio:4/5;background:var(--salsa-wine)}
+.m-post img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.m-post .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,13,0) 35%,rgba(20,16,13,.92) 100%)}
+.m-post .t{position:absolute;left:18px;right:18px;bottom:18px}
+.m-post .t .s-title{font-size:44px}
+.m-post .logo{position:absolute;top:14px;left:16px;font:700 13px var(--salsa-font-display);letter-spacing:.12em;text-transform:uppercase}
+.m-story{aspect-ratio:9/16;background:radial-gradient(120% 60% at 50% 0%,#B3261E,var(--salsa-wine) 55%,#3a0c0a);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:22px 16px}
+.m-story .s-title{font-size:46px;color:var(--salsa-gold)}
+.m-story img{width:78%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid var(--salsa-gold)}
+.m-story .date{background:var(--salsa-cream);color:var(--salsa-ink);font:700 18px var(--salsa-font-display);text-transform:uppercase;padding:8px 14px;border-radius:8px}
+.m-print{aspect-ratio:1/1.414;background:var(--salsa-black);padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+.m-print .hd{text-align:center}
+.m-print .hd .s-title{font-size:30px;color:var(--salsa-gold)}
+.m-print .row{display:flex;align-items:center;gap:10px;background:var(--salsa-cream);color:var(--salsa-ink);border-radius:14px;padding:8px}
+.m-print .row img{width:58px;height:58px;border-radius:10px;object-fit:cover}
+.m-print .row b{font:700 17px var(--salsa-font-display);text-transform:uppercase;color:var(--salsa-red);display:block}
+.m-print .row span{font-size:11px;color:#6B5A4C}
+.m-print .row .s-price{margin-left:auto;color:var(--salsa-red);font-size:14px}
+.m-qr{aspect-ratio:1/1.414;background:var(--salsa-cream);color:var(--salsa-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+.m-qr .s-title{font-size:34px;color:var(--salsa-red)}
+.m-qr .qr{width:55%;aspect-ratio:1;background:repeating-conic-gradient(#2A1E17 0 25%,#fff 0 50%) 0 0/16% 16%;border:8px solid #fff;outline:3px solid var(--salsa-red);border-radius:8px}
+.cap{font-size:14px;color:#A9977F;margin-top:8px}
+/* rules */
+ul.ok,ul.no{list-style:none;padding:0;margin:0}
+ul.ok li,ul.no li{padding:8px 0 8px 32px;position:relative;border-bottom:1px solid rgba(245,233,211,.06)}
+ul.ok li:before{content:"✓";position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--salsa-agave);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+ul.no li:before{content:"✕";position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--salsa-red);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(245,233,211,.08);vertical-align:top}
+th{color:var(--salsa-gold);font:700 12px var(--salsa-font-price);letter-spacing:.12em;text-transform:uppercase}
+.light-demo{background:var(--salsa-cream);border-radius:20px;padding:20px}
+.foot{padding:40px 0 60px;color:#A9977F;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="w">
+  <div class="s-kicker">Фирменный стиль · шпаргалка</div>
+  <h1>Salsa <span>Mexicana</span></h1>
+  <p class="lead" style="margin-top:14px">Одна страница - всё, что нужно, чтобы меню, посты и печать выглядели как один ресторан. Не нужно быть дизайнером: берите цвета и шрифты отсюда и следуйте правилам ниже.</p>
+  <nav class="toc">
+   <a href="#mood">Настроение</a><a href="#colors">Цвета</a><a href="#fonts">Шрифты</a><a href="#ui">Кнопки и карточки</a><a href="#social">Соцсети</a><a href="#print">Печать</a><a href="#rules">Можно / нельзя</a>
+  </nav>
+ </div>
+</header>
+
+<main class="w">
+
+<section id="mood">
+ <div class="s-kicker">01</div>
+ <h2>Настроение</h2>
+ <div class="g g3">
+  <div class="box"><h3>🔥 Тёплый и вкусный</h3><p>Тёмный фон, как вечер в баре, и "огненные" цвета: чили, сальса, текила. Еда крупно и сочно.</p></div>
+  <div class="box"><h3>🎉 Праздник</h3><p>Мексиканская фиеста: громкие плакатные заголовки, коктейли, вечеринки. Но без перебора - одна идея на картинку.</p></div>
+  <div class="box"><h3>🌮 Мексика в Патонге</h3><p>Мотивы Мексики (calavera, кактусы, papel picado) - как приправа, по чуть-чуть. Главный герой всегда блюдо.</p></div>
+ </div>
+</section>
+
+<section id="colors">
+ <div class="s-kicker">02</div>
+ <h2>Цвета</h2>
+ <p>Нажмите на код цвета - он скопируется. Вставляйте его в Canva, Instagram, Photoshop.</p>
+ <div class="g g3" style="margin-top:16px">
+  <div class="sw"><div class="c" style="background:#14100D;color:#F5E9D3;outline:1px dashed rgba(245,233,211,.25);outline-offset:-8px;border-radius:14px">60% фона</div><div class="i"><b>Обсидиан</b><span class="hex">#14100D</span><p>Главный фон: меню, посты, постеры.</p></div></div>
+  <div class="sw"><div class="c" style="background:#F5E9D3;color:#2A1E17">Светлый фон</div><div class="i"><b>Тортилья</b><span class="hex">#F5E9D3</span><p>Карточки блюд в печатном меню, светлые посты, текст на тёмном.</p></div></div>
+  <div class="sw"><div class="c" style="background:#D62828">Акцент</div><div class="i"><b>Чили</b><span class="hex">#D62828</span><p>Акции, скидки, названия блюд на кремовом.</p></div></div>
+  <div class="sw"><div class="c" style="background:#FF6A1A">Кнопки</div><div class="i"><b>Сальса</b><span class="hex">#FF6A1A</span><p>Кнопки, ссылки, иконки.</p></div></div>
+  <div class="sw"><div class="c" style="background:#FFB21A;color:#2A1E17">Цены</div><div class="i"><b>Текила</b><span class="hex">#FFB21A</span><p>Цены, даты, важные цифры, обводки.</p></div></div>
+  <div class="sw"><div class="c" style="background:#7A1A16">Фон постеров</div><div class="i"><b>Тёмный перец</b><span class="hex">#7A1A16</span><p>Фон для афиш и сторис вместо чёрного.</p></div></div>
+  <div class="sw"><div class="c" style="background:#1E1713;color:#F5E9D3">Карточки</div><div class="i"><b>Уголь</b><span class="hex">#1E1713</span><p>Плашки и карточки на тёмном фоне.</p></div></div>
+  <div class="sw"><div class="c" style="background:#1F7A5A">Редко</div><div class="i"><b>Агава</b><span class="hex">#1F7A5A</span><p>Только как маленький акцент: тайская кухня, "свежее", кактус.</p></div></div>
+  <div class="sw"><div class="c" style="background:var(--salsa-grad)">Градиент</div><div class="i"><b>Огонь</b><span class="hex">#E0301E → #FF6A1A → #FFB21A</span><p>Только для главных кнопок и одного яркого слова.</p></div></div>
+ </div>
+ <h3 style="margin-top:26px">Пропорция 60 / 30 / 10</h3>
+ <div class="bar"><div style="flex:60;background:#14100D;color:#F5E9D3">60% фон</div><div style="flex:30;background:#F5E9D3;color:#2A1E17">30% тортилья / фото</div><div style="flex:10;background:#D62828">10%</div></div>
+ <p class="note">Большая часть - тёмный фон, треть - светлое (фото еды, кремовые плашки), и совсем немного яркого акцента. Если всё яркое - ничего не видно.</p>
+</section>
+
+<section id="fonts">
+ <div class="s-kicker">03</div>
+ <h2>Шрифты</h2>
+ <p>Всего два шрифта на одну картинку: <b>заголовок</b> и <b>текст</b>. Все шрифты бесплатные (Google Fonts) и есть в Canva.</p>
+ <div class="g g2 type" style="margin-top:16px">
+  <div class="box"><div class="s-kicker">Заголовки · RU / EN</div><div class="sample s-title">Oswald Bold</div><p>Только ЗАГЛАВНЫМИ, жирный (Bold 700). Коротко: 1-4 слова. "ТАКО-ВТОРНИК", "MARGARITA NIGHT".</p></div>
+  <div class="box"><div class="s-kicker">Заголовки · ไทย</div><div class="sample" style="font-family:'Kanit Salsa';font-weight:700">ทาโก้ อร่อย</div><p>Kanit Bold - для тайских заголовков (в Oswald нет тайских букв).</p></div>
+  <div class="box"><div class="s-kicker">Текст · RU / EN</div><div class="sample" style="font-size:30px;font-weight:600">Onest - текст и описания</div><p>Описания блюд, адрес, условия акции. Обычный (400) или полужирный (600). Если в Canva нет Onest - берите <b>Montserrat</b>.</p></div>
+  <div class="box"><div class="s-kicker">Текст · ไทย</div><div class="sample" style="font-size:30px;font-family:'Noto Sans Thai Salsa';font-weight:500">อาหารเม็กซิกัน</div><p>Noto Sans Thai - тайский текст.</p></div>
+  <div class="box"><div class="s-kicker">Цены и цифры</div><div class="sample s-price" style="font-size:40px">190 ฿</div><p>JetBrains Mono Bold, цвет Текила (на тёмном) или Чили (на кремовом). Так цены везде выглядят одинаково.</p></div>
+  <div class="box"><div class="s-kicker">Размеры</div><table><tr><th>Где</th><th>Заголовок</th><th>Текст</th></tr><tr><td>Пост 1080×1350</td><td>120-180 px</td><td>36-44 px</td></tr><tr><td>Сторис 1080×1920</td><td>140-200 px</td><td>40-48 px</td></tr><tr><td>Печать A4</td><td>40-60 pt</td><td>10-12 pt</td></tr></table></div>
+ </div>
+</section>
+
+<section id="ui">
+ <div class="s-kicker">04</div>
+ <h2>Кнопки и карточки</h2>
+ <p>Так выглядят элементы в QR-меню. Для разработчика: всё в файле <code>assets/salsa-brand.css</code>, классы <code>.s-btn</code>, <code>.s-card</code>, <code>.s-tag</code>, <code>.s-price</code>.</p>
+ <div class="g g2" style="margin-top:16px">
+  <div class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+   <a class="s-btn" href="#ui">Заказать</a>
+   <a class="s-btn s-btn--ghost" href="#ui">Подробнее</a>
+   <a class="s-btn s-btn--cream" href="#ui">Меню</a>
+   <span class="s-tag">Акция</span>
+   <p class="note" style="flex-basis:100%;margin:6px 0 0">Главная кнопка - одна на экран (градиент). Остальные - контурные или кремовые.</p>
+  </div>
+  <div class="g" style="gap:12px">
+   <div class="s-card"><img src="../salsa/024_tacos-tres.jpg" alt=""><div style="flex:1"><h3>Tacos Tres</h3><p>Лепёшка, томаты, салат, начинка на выбор</p></div><span class="s-price">500 ฿</span></div>
+   <div class="s-card s-card--cream"><img src="../salsa/139_lemon-margarita-on-the-rocks_v2.jpg" alt=""><div style="flex:1"><h3>Lemon Margarita</h3><p>Текила, трипл сек, свежий лимон</p></div><span class="s-price">150 ฿</span></div>
+   <p class="note">Тёмная карточка - для экрана. Кремовая - для печати и постов-меню.</p>
+  </div>
+ </div>
+</section>
+
+<section id="social">
+ <div class="s-kicker">05</div>
+ <h2>Посты в соцсетях</h2>
+ <div class="g g3" style="margin-top:6px">
+  <div><div class="mock m-post"><img src="../salsa/021_sizzling-fajitas.jpg" alt=""><div class="sh"></div><div class="logo">Salsa Mexicana</div><div class="t"><div class="s-kicker">Хит</div><div class="s-title">Sizzling<br>Fajitas</div><div class="s-price" style="font-size:20px;margin-top:6px">от 520 ฿</div></div></div><div class="cap"><b>Пост с блюдом · 1080×1350</b><br>Фото на весь кадр, снизу затемнение, заголовок 1-2 слова, цена золотом. Логотип в углу.</div></div>
+  <div><div class="mock m-story"><div class="s-kicker" style="color:#F5E9D3">Party · Patong</div><div class="s-title">Margarita<br>Night</div><img src="../salsa/144_watermelon-margarita-on-the-rocks_v2.jpg" alt=""><div class="date">Пятница · 19:00</div></div><div class="cap"><b>Сторис-афиша · 1080×1920</b><br>Фон "Тёмный перец", заголовок золотом, дата на кремовой плашке. Важное не ближе 250 px к верху и низу.</div></div>
+  <div><div class="mock m-post" style="background:#F5E9D3;color:#2A1E17;display:flex;flex-direction:column;justify-content:center;padding:22px"><div class="s-kicker" style="color:#D62828">Salsa Mexicana</div><div class="s-title" style="font-size:52px;color:#D62828;margin:6px 0">Тако-<br>вторник</div><p style="color:#6B5A4C;font-size:15px">Пример акции - текст и скидку подставьте свои</p><span class="s-btn" style="align-self:flex-start;margin-top:8px">Бронь в LINE</span></div><div class="cap"><b>Текстовый пост · акция</b><br>Если нет хорошего фото - кремовый фон и крупный красный заголовок. Работает лучше, чем плохое фото.</div></div>
+ </div>
+ <div class="g g2" style="margin-top:24px">
+  <div class="box"><h3>Как собрать пост за 5 минут (Canva)</h3>
+   <p>1. Размер "Instagram пост 4:5" (1080×1350).<br>2. Фон - Обсидиан или фото блюда на весь кадр.<br>3. Заголовок Oswald Bold, ЗАГЛАВНЫМИ, 1-3 слова.<br>4. Одна строка текста Onest / Montserrat.<br>5. Цена или дата - цветом Текила.<br>6. Логотип мелко в углу.<br>7. Проверьте: читается ли за 1 секунду на телефоне?</p></div>
+  <div class="box"><h3>Подписи и хэштеги</h3>
+   <p>Первая строка - главное (например: "Новая арбузная маргарита - 180 ฿ 🍉"). Дальше адрес и как заказать: QR на столе, LINE @705ykxen. В конце 3-5 хэштегов: <code>#SalsaMexicana</code> <code>#Patong</code> <code>#PhuketFood</code> <code>#MexicanFood</code>.</p>
+   <p class="note">Языки: сначала английский, потом русский, потом тайский - по 1-2 строки.</p></div>
+ </div>
+</section>
+
+<section id="print">
+ <div class="s-kicker">06</div>
+ <h2>Печать</h2>
+ <div class="g g3" style="margin-top:6px">
+  <div><div class="mock m-print"><div class="hd"><div class="s-kicker">Salsa Mexicana</div><div class="s-title">Tacos &amp; Burritos</div></div>
+   <div class="row"><img src="../salsa/024_tacos-tres.jpg" alt=""><div><b>Tacos Tres</b><span>Томаты, салат, начинка</span></div><span class="s-price">500 ฿</span></div>
+   <div class="row"><img src="../salsa/026_burritos-dos.jpg" alt=""><div><b>Burritos Dos</b><span>Два буррито, рис, фасоль</span></div><span class="s-price">500 ฿</span></div>
+   <div class="row"><img src="../salsa/025_quesadilla.jpg" alt=""><div><b>Quesadilla</b><span>Чеддер, томаты, начинка</span></div><span class="s-price">500 ฿</span></div>
+   <div class="row"><img src="../salsa/028_nachos-grande.jpg" alt=""><div><b>Nachos Grande</b><span>Чеддер, гуакамоле, сальса</span></div><span class="s-price">520 ฿</span></div>
+  </div><div class="cap"><b>Страница меню / флаер A4-A5</b><br>Тёмный фон, блюда на кремовых плашках, названия красным, цены справа.</div></div>
+  <div><div class="mock m-qr"><div class="s-kicker" style="color:#D62828">Стол 5</div><div class="s-title">Меню<br>и заказ</div><div class="qr"></div><div style="font:600 14px var(--salsa-font-body)">Наведите камеру · Scan me · สแกนเลย</div></div><div class="cap"><b>Табличка с QR на стол · A6 (105×148 мм)</b><br>Кремовый фон, QR крупно (не меньше 4×4 см), номер стола, подпись на 3 языках.</div></div>
+  <div class="box"><h3>Перед отправкой в типографию</h3>
+   <ul class="ok">
+    <li>PDF, 300 dpi, цвета CMYK</li>
+    <li>Вылеты 3 мм с каждой стороны</li>
+    <li>Текст не ближе 5 мм к краю</li>
+    <li>Матовая бумага (не бликует под лампами)</li>
+    <li>QR проверить телефоном после печати</li>
+    <li>Чёрный фон: попросить "глубокий чёрный" (C40 M60 Y60 K100)</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="rules">
+ <div class="s-kicker">07</div>
+ <h2>Можно / нельзя</h2>
+ <div class="g g2">
+  <div class="box"><h3 style="color:#3CC48C">Можно</h3><ul class="ok">
+   <li>Реальные фото наших блюд, крупно и при тёплом свете</li>
+   <li>Один главный заголовок на картинку</li>
+   <li>Тёмный фон + одно яркое пятно</li>
+   <li>Мексиканские мотивы как маленький декор</li>
+   <li>Одинаковое положение логотипа во всех постах</li>
+  </ul></div>
+  <div class="box"><h3 style="color:#FF6A6A">Нельзя</h3><ul class="no">
+   <li>Больше двух шрифтов на одной картинке</li>
+   <li>Синий, фиолетовый, неоновый розовый</li>
+   <li>Белый текст на светлом фото без затемнения</li>
+   <li>Фото с чужими логотипами и водяными знаками</li>
+   <li>Растянутые или сплющенные фото и логотип</li>
+   <li>Длинный текст на картинке - он для подписи</li>
+  </ul></div>
+ </div>
+</section>
+
+</main>
+<footer class="w foot">Файл стилей: <code>assets/salsa-brand.css</code> · Референсы: папка проекта <code>design/references</code> · Обновлено 09.12.2026</footer>
+<script>
+document.querySelectorAll('.hex').forEach(e=>e.addEventListener('click',()=>{const t=e.textContent.split(' ')[0];navigator.clipboard&&navigator.clipboard.writeText(t);const o=e.textContent;e.textContent='Скопировано ✓';setTimeout(()=>e.textContent=o,1100)}));
+</script>
+</body>
+</html>

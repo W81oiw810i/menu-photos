@@ -1,0 +1,123 @@
+/* =====================================================================
+   SALSA MEXICANA - фирменный стиль (дизайн-система)
+   Один файл на всё: QR-меню, шпаргалка /brand/, будущие страницы.
+   Хочешь поменять цвет во всём меню - меняй его ЗДЕСЬ, в блоке :root.
+   Шпаргалка с примерами: /brand/index.html
+   ===================================================================== */
+
+/* ---------- 1. Шрифты ---------- */
+/* Заголовки: Oswald (RU + EN), для тайского - Kanit. Узкие, плотные, "плакатные". */
+@font-face{font-family:"Oswald Salsa";font-style:normal;font-display:swap;font-weight:200 700;
+  src:url("oswald-cyrillic-wght-normal.woff2") format("woff2-variations");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Oswald Salsa";font-style:normal;font-display:swap;font-weight:200 700;
+  src:url("oswald-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Kanit Salsa";font-style:normal;font-display:swap;font-weight:700;
+  src:url("kanit-thai-700-normal.woff2") format("woff2");
+  unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+/* Текст на тайском: Noto Sans Thai */
+@font-face{font-family:"Noto Sans Thai Salsa";font-style:normal;font-display:swap;font-weight:100 900;
+  src:url("noto-sans-thai-thai-wght-normal.woff2") format("woff2-variations");
+  unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+/* Onest (текст RU/EN) и JetBrains Mono (цены) уже подключены в ui.css / меню */
+
+/* ---------- 2. Токены: цвета, шрифты, скругления ---------- */
+:root{
+  /* Основные цвета */
+  --salsa-black:#14100D;   /* Обсидиан - тёплый чёрный фон */
+  --salsa-coal:#1E1713;    /* Уголь - карточки на тёмном фоне */
+  --salsa-coal-2:#2A201A;  /* Уголь светлее - поля, подложки */
+  --salsa-red:#D62828;     /* Чили - главный акцент, акции, "горячее" */
+  --salsa-wine:#7A1A16;    /* Тёмный перец - фон постеров */
+  --salsa-orange:#FF6A1A;  /* Сальса - кнопки, ссылки */
+  --salsa-gold:#FFB21A;    /* Текила / бархатцы - цены, выделение */
+  --salsa-cream:#F5E9D3;   /* Тортилья - светлый фон, карточки меню на печати */
+  --salsa-agave:#1F7A5A;   /* Агава - редко, для тайской кухни и "свежего" */
+  --salsa-ink:#2A1E17;     /* Тёмный текст на кремовом */
+
+  /* Фирменный градиент (кнопки "Добавить", "Заказать") */
+  --salsa-grad:linear-gradient(135deg,#E0301E 0%,#FF6A1A 55%,#FFB21A 100%);
+  --salsa-glow:0 10px 28px -10px rgba(255,90,20,.6);
+
+  /* Шрифты */
+  --salsa-font-display:"Oswald Salsa","Kanit Salsa",Impact,"Arial Narrow",sans-serif;
+  --salsa-font-body:"Onest Variable","Noto Sans Thai Salsa",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --salsa-font-price:"JetBrains Mono Variable",ui-monospace,monospace;
+
+  /* Скругления */
+  --salsa-r-card:20px;
+  --salsa-r-btn:14px;
+  --salsa-r-pill:999px;
+}
+
+/* ---------- 3. Готовые элементы (для новых страниц) ---------- */
+.s-title{font-family:var(--salsa-font-display);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.02}
+.s-kicker{font-family:var(--salsa-font-price);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--salsa-gold)}
+.s-price{font-family:var(--salsa-font-price);font-weight:700;color:var(--salsa-gold);white-space:nowrap}
+
+.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+  font:700 15px/1 var(--salsa-font-body);padding:14px 22px;border-radius:var(--salsa-r-btn);
+  background:var(--salsa-grad);color:#fff;box-shadow:var(--salsa-glow);text-decoration:none}
+.s-btn--ghost{background:transparent;color:var(--salsa-orange);box-shadow:inset 0 0 0 2px var(--salsa-orange)}
+.s-btn--cream{background:var(--salsa-cream);color:var(--salsa-ink);box-shadow:none}
+
+.s-tag{display:inline-block;font:800 11px/1 var(--salsa-font-body);letter-spacing:.06em;text-transform:uppercase;
+  padding:5px 8px;border-radius:6px;background:var(--salsa-red);color:#fff}
+
+/* Карточка блюда: тёмная (экран) */
+.s-card{display:flex;gap:14px;align-items:center;padding:12px;border-radius:var(--salsa-r-card);
+  background:var(--salsa-coal);color:var(--salsa-cream);border:1px solid rgba(245,233,211,.07)}
+.s-card img{width:88px;height:88px;object-fit:cover;border-radius:14px;flex:none}
+.s-card h3{margin:0 0 4px;font:700 17px/1.2 var(--salsa-font-body)}
+.s-card p{margin:0;font-size:13px;color:#BFAF9A}
+/* Карточка блюда: кремовая (печать, посты) */
+.s-card--cream{background:var(--salsa-cream);color:var(--salsa-ink);border:0}
+.s-card--cream h3{font-family:var(--salsa-font-display);text-transform:uppercase;font-size:22px;color:var(--salsa-red);letter-spacing:.01em}
+.s-card--cream p{color:#6B5A4C}
+.s-card--cream .s-price{color:var(--salsa-red)}
+
+/* =====================================================================
+   4. Применение к QR-меню (salsa-menu-obsidian)
+   Перекрашивает существующее меню в фирменный стиль. Логику не трогает.
+   Чтобы вернуть старый вид - убрать <link ... salsa-brand.css> из меню.
+   ===================================================================== */
+html.salsa-brand{
+  --bg:var(--salsa-black);--card:var(--salsa-coal);--card2:var(--salsa-coal-2);
+  --line:rgba(245,233,211,.08);--tx:#FFF6E8;--mut:#B9A894;
+  --acc:var(--salsa-orange);--acc-soft:#3A1A0C;
+  --fy-a:var(--salsa-orange);--fy-grad:var(--salsa-grad);--fy-grad-h:var(--salsa-grad);--glow:var(--salsa-glow);
+  --g-mx:#FF7A2E;--g-th:#3CC48C;--g-bar:#FFC23D;--g-na:#4CC3E8;
+}
+html.salsa-brand body{font-family:"Sora Variable",var(--salsa-font-body)}
+html.salsa-brand:not(.light) body{background:radial-gradient(1100px 560px at 0% -10%,rgba(214,40,40,.20),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(255,178,26,.08),transparent 60%),var(--salsa-black);background-attachment:fixed}
+
+/* Заголовки - плакатный шрифт */
+html.salsa-brand .brand b,html.salsa-brand h4.cath,html.salsa-brand .sec-t h2,html.salsa-brand .ptop h2,html.salsa-brand .dname,html.salsa-brand .promo .big{
+  font-family:var(--salsa-font-display);text-transform:uppercase;letter-spacing:.01em;font-weight:700}
+html.salsa-brand .brand b{font-size:17px}
+html.salsa-brand h4.cath{font-size:26px;line-height:1.05}
+html.salsa-brand .promo .big{font-size:28px;line-height:1.02}
+
+/* Цены - золото */
+html.salsa-brand .it .pr,html.salsa-brand .ci .pr,html.salsa-brand .hrow .pr,html.salsa-brand .dprice{color:var(--salsa-gold)}
+
+/* Главные кнопки - фирменный градиент (кнопки WhatsApp / Telegram / LINE остаются в своих цветах) */
+html.salsa-brand .cta:not(.cwa):not(.ctg):not(.cln),html.salsa-brand .add.n,html.salsa-brand .fsplit .cadd,html.salsa-brand .nav button.on,html.salsa-brand .nav .on,html.salsa-brand .lsw button.on{
+  background:var(--salsa-grad)!important;color:#fff!important}
+html.salsa-brand .add:not(.n){border-color:rgba(255,178,26,.6)!important;color:var(--salsa-gold)!important}
+html.salsa-brand .addc svg{stroke:var(--salsa-orange)!important}
+html.salsa-brand .more:not(.wish){color:var(--mut)!important}
+html.salsa-brand .cback{color:var(--salsa-orange)!important;box-shadow:inset 0 0 0 2px var(--salsa-orange)!important}
+html.salsa-brand .fsplit .ccart{background:var(--salsa-coal)!important;box-shadow:inset 0 0 0 2px var(--salsa-orange)!important}
+html.salsa-brand .it,html.salsa-brand .ci,html.salsa-brand .promo{border-color:rgba(245,233,211,.07)}
+html.salsa-brand .promo .tagg{background:var(--salsa-red)}
+html.salsa-brand .nav #nCart.full .badge{background:var(--salsa-red);border-color:var(--salsa-red)}
+
+/* Светлая тема - кремовая "тортилья" */
+html.salsa-brand.light{--bg:#FBF4E6;--card:#FFFFFF;--card2:#F3E7D0;--line:#E9DAC0;--tx:var(--salsa-ink);--mut:#7A6858;--acc:#E4501A;--acc-soft:#FBE3D2}
+html.salsa-brand.light body{background:radial-gradient(1100px 560px at 0% -10%,rgba(214,40,40,.10),transparent 60%),#FBF4E6;background-attachment:fixed}
+html.salsa-brand.light .it .pr,html.salsa-brand.light .ci .pr,html.salsa-brand.light .hrow .pr,html.salsa-brand.light .dprice{color:#C0281E}
+html.salsa-brand.light .add:not(.n){color:#C0281E!important;border-color:rgba(214,40,40,.45)!important}
+html.salsa-brand.light .it,html.salsa-brand.light .ci,html.salsa-brand.light .promo{border-color:rgba(42,30,23,.07)}
+html.salsa-brand.light .cback,html.salsa-brand.light .fsplit .ccart{background:#fff!important}
