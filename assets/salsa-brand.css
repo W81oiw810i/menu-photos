@@ -103,7 +103,7 @@ html.salsa-brand .promo .big{font-size:28px;line-height:1.02}
 html.salsa-brand .it .pr,html.salsa-brand .ci .pr,html.salsa-brand .hrow .pr,html.salsa-brand .dprice{color:var(--salsa-gold)}
 
 /* Главные кнопки - фирменный градиент (кнопки WhatsApp / Telegram / LINE остаются в своих цветах) */
-html.salsa-brand .cta:not(.cwa):not(.ctg):not(.cln),html.salsa-brand .add.n,html.salsa-brand .fsplit .cadd,html.salsa-brand .nav button.on,html.salsa-brand .nav .on,html.salsa-brand .lsw button.on{
+html.salsa-brand .cta:not(.cwa):not(.ctg):not(.cln):not(.ccart),html.salsa-brand .add.n,html.salsa-brand .fsplit .cadd,html.salsa-brand .nav button.on,html.salsa-brand .nav .on,html.salsa-brand .lsw button.on{
   background:var(--salsa-grad)!important;color:#fff!important}
 html.salsa-brand .add:not(.n){border-color:rgba(255,178,26,.6)!important;color:var(--salsa-gold)!important}
 html.salsa-brand .addc svg{stroke:var(--salsa-orange)!important}
@@ -113,6 +113,10 @@ html.salsa-brand .fsplit .ccart{background:var(--salsa-coal)!important;box-shado
 html.salsa-brand .it,html.salsa-brand .ci,html.salsa-brand .promo{border-color:rgba(245,233,211,.07)}
 html.salsa-brand .promo .tagg{background:var(--salsa-red)}
 html.salsa-brand .nav #nCart.full .badge{background:var(--salsa-red);border-color:var(--salsa-red)}
+
+/* Сумма в кнопке корзины - контрастная */
+html.salsa-brand .fsplit .ccart .csum,html.salsa-brand .tot b{color:var(--salsa-gold)}
+html.salsa-brand.light .fsplit .ccart .csum,html.salsa-brand.light .tot b{color:#C0281E}
 
 /* Светлая тема - кремовая "тортилья" */
 html.salsa-brand.light{--bg:#FBF4E6;--card:#FFFFFF;--card2:#F3E7D0;--line:#E9DAC0;--tx:var(--salsa-ink);--mut:#7A6858;--acc:#E4501A;--acc-soft:#FBE3D2}
