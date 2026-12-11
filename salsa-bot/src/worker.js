@@ -116,13 +116,14 @@ const LINKBTN = {
   go: { label: "⭐ Google Maps", open: { ru: "Будем благодарны за отзыв в Google Maps ⭐", en: "We'd be grateful for a review on Google Maps ⭐", th: "ขอบคุณมากถ้าช่วยรีวิวเราบน Google Maps ค่ะ ⭐" }, btn: "⭐ Google Maps" },
   ya: { label: "⭐ Яндекс Карты", open: { ru: "Будем благодарны за отзыв в Яндекс Картах ⭐", en: "We'd be grateful for a review on Yandex Maps ⭐", th: "ขอบคุณมากถ้าช่วยรีวิวเราบน Yandex Maps ค่ะ ⭐" }, btn: "⭐ Яндекс Карты" },
 };
+let LAST_LINE_ERR = null;
 async function lineApi(env, path, body) {
   const r = await fetch((env.LINE_API || "https://api.line.me") + path, {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.LINE_TOKEN }, body: JSON.stringify(body),
   });
   const t = await r.text();
-  if (!r.ok) console.log("line api", path, r.status, t.slice(0, 300));
-  return { ok: r.ok, t };
+  if (!r.ok) { console.log("line api", path, r.status, t.slice(0, 300)); LAST_LINE_ERR = { at: Date.now(), path: path.replace(/U[0-9a-f]{32}/g, "U…"), status: r.status, t: t.slice(0, 300) }; }
+  return { ok: r.ok, t, status: r.status };
 }
 async function lineGet(env, path) {
   try {
@@ -164,7 +165,10 @@ export default {
     }
     if (url.pathname === "/line" && req.method === "POST") {
       const raw = await req.text();
-      if (!env.LINE_SECRET || !(await lineSigOk(env.LINE_SECRET, raw, req.headers.get("x-line-signature")))) return new Response("forbidden", { status: 403 });
+      if (!env.LINE_SECRET || !(await lineSigOk(env.LINE_SECRET, raw, req.headers.get("x-line-signature")))) {
+        await stub.fetch("https://do/diag", { method: "POST", body: JSON.stringify({ k: "lineBadSig", v: { at: Date.now(), secret_set: !!env.LINE_SECRET } }) }).catch(() => {});
+        return new Response("forbidden", { status: 403 });
+      }
       await stub.fetch("https://do/line", { method: "POST", body: raw });
       return new Response("ok");
     }
@@ -172,6 +176,32 @@ export default {
       if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== (await secretOf(env.BOT_TOKEN))) return new Response("forbidden", { status: 403 });
       await stub.fetch("https://do/tg", { method: "POST", body: await req.text() });
       return new Response("ok");
+    }
+    if (url.pathname === "/status") {
+      // read-only health check: no tokens in the answer
+      const line = {};
+      if (env.LINE_TOKEN) {
+        const H = { Authorization: "Bearer " + env.LINE_TOKEN };
+        const api = env.LINE_API || "https://api.line.me";
+        const get = async (path) => { try { const r = await fetch(api + path, { headers: H }); return { status: r.status, body: await r.json().catch(() => null) }; } catch (e) { return { error: String(e) }; } };
+        const info = await get("/v2/bot/info");
+        line.token_ok = info.status === 200;
+        line.bot = info.body && (info.body.basicId || info.body.message);
+        const ep = await get("/v2/bot/channel/webhook/endpoint");
+        line.webhook = ep.body;
+        const q = await get("/v2/bot/message/quota"), c = await get("/v2/bot/message/quota/consumption");
+        line.quota = q.body && q.body.value; line.used_this_month = c.body && c.body.totalUsage;
+        if (url.searchParams.has("test")) {
+          // LINE sends a signed test event to our webhook and tells us what it got back
+          try { const r = await fetch(api + "/v2/bot/channel/webhook/test", { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: "{}" }); line.webhook_test = await r.json(); } catch (e) { line.webhook_test = String(e); }
+        }
+      } else line.error = "LINE_TOKEN is not set";
+      line.secret_set = !!env.LINE_SECRET;
+      const tgInfo = await tg(env, "getWebhookInfo", {});
+      const r = tgInfo.result || {};
+      const telegram = { ok: tgInfo.ok, url_ok: !!r.url && r.url.endsWith("/tg"), pending: r.pending_update_count, last_error: r.last_error_message || null, last_error_at: r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : null };
+      const d = await (await stub.fetch("https://do/diag", { method: "POST", body: "{}" })).json();
+      return json({ now: new Date().toISOString(), line, telegram, store: d });
     }
     if (url.pathname === "/setup") {
       const hook = await tg(env, "setWebhook", {
@@ -193,9 +223,17 @@ export class Store {
   async fetch(req) {
     const p = new URL(req.url).pathname;
     const body = await req.json();
-    if (p === "/order") return Response.json({ id: await this.saveOrder(body) });
+    if (p === "/diag") {
+      if (body.k) { await this.s.put("diag:" + body.k, body.v); return new Response("ok"); }
+      const keys = ["lineEvent", "lineBadSig", "lineErr", "order"], out = {};
+      for (const k of keys) { const v = await this.s.get("diag:" + k); if (v) out[k] = { ...v, at: new Date(v.at).toISOString() }; }
+      out.kitchen_set = !!(await this.s.get("kitchen"));
+      return Response.json(out);
+    }
+    if (p === "/order") { const id = await this.saveOrder(body); await this.s.put("diag:order", { at: Date.now() }); return Response.json({ id }); }
     if (p === "/tg") { try { await this.update(body); } catch (e) { console.log("update error", e && e.stack); } return new Response("ok"); }
     if (p === "/line") {
+      await this.s.put("diag:lineEvent", { at: Date.now(), n: (body.events || []).length, types: (body.events || []).map((e) => e.type + (e.message ? ":" + e.message.type : "")).join(",") });
       for (const ev of body.events || []) { try { await this.lineEvent(ev); } catch (e) { console.log("line error", e && e.stack); } }
       return new Response("ok");
     }
@@ -302,7 +340,10 @@ export class Store {
         if (ev.message.type === "image") await this.reviewShot(chat, from, st, lang, { line: ev.message.id });
         else if (ev.message.type === "text") await this.onText(chat, from, st, String(ev.message.text || "").trim(), lang);
       }
-    } finally { await this.flush(); }
+    } finally {
+      await this.flush();
+      if (LAST_LINE_ERR) { await this.s.put("diag:lineErr", LAST_LINE_ERR); LAST_LINE_ERR = null; }
+    }
   }
   lineMsg(m) {
     const text = String(m.html ? String(m.text).replace(/<a [^>]*>(.*?)<\/a>/g, "$1").replace(/<[^>]+>/g, "") : m.text || "");
