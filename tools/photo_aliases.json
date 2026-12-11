@@ -1,0 +1,13 @@
+{
+  "_": "Сопоставление имён файлов от ресторана с английским названием блюда в меню (поле e). null = блюда нет в меню. cx - центр обрезки (0..1) для слишком широких фото.",
+  "tacos (soft shell)": "Tacos Tres",
+  "nachos sample": {"e": "Nacho Sampler", "cx": 0.5},
+  "pepper crusted ahi tuna": {"e": "Pepper Crusted Ahi Tuna", "cx": 0.41},
+  "quesadillas": "Quesadilla",
+  "stream squid with spicy lemon sauce": "Steam Squid with Spicy Lemon",
+  "fried seabass with trio teaste sauce": "Fried Seabass with Trio Taste Sauce",
+  "bbq turkey 1kg. special for christmas": null,
+  "fille miyoung steak": null,
+  "lamb chops": null,
+  "sirloin steak": null
+}
