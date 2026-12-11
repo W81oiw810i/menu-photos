@@ -121,6 +121,10 @@ html.salsa-brand .nav #nCart.full .badge{background:var(--salsa-red);border-colo
 html.salsa-brand .fsplit .ccart .csum,html.salsa-brand .tot b{color:var(--salsa-gold)}
 html.salsa-brand.light .fsplit .ccart .csum,html.salsa-brand.light .tot b{color:#C0281E}
 
+/* Рубрики в выпадающем списке поиска - на 1 пункт крупнее (просьба Романа 11.12) */
+html.salsa-brand .cbx-it.cbx-c{font-size:15px}
+html.salsa-brand .cbx-gh{font-size:12px}
+
 /* Светлая тема - кремовая "тортилья" */
 html.salsa-brand.light{--bg:#FBF4E6;--card:#FFFFFF;--card2:#F3E7D0;--line:#E9DAC0;--tx:var(--salsa-ink);--mut:#7A6858;--acc:#E4501A;--acc-soft:#FBE3D2}
 html.salsa-brand.light body{background:radial-gradient(1100px 560px at 0% -10%,rgba(214,40,40,.10),transparent 60%),#FBF4E6;background-attachment:fixed}
