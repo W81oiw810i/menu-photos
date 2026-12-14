@@ -84,8 +84,20 @@ const SOCIAL = {
     { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
     "С любовью, команда Salsa Mexicana 🌮",
   ],
-  en: "Thank you for your order! ❤️\nIt's already being prepared and will be on your table soon.\nWhile you wait, follow Salsa Mexicana on social media 😉\nThat's where we share deals, new dishes and parties first.\n\nAnd after your meal, we'd be very grateful for a like or a review on the map ⭐\n\nWith love and care, the Salsa Mexicana team",
-  th: "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nอาหารกำลังเตรียมและจะเสิร์ฟที่โต๊ะเร็วๆ นี้ค่ะ\nระหว่างรอ ฝากกดติดตาม Salsa Mexicana บนโซเชียลมีเดียด้วยนะคะ 😉\nเราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นั่นก่อนใครค่ะ\n\nหลังทานเสร็จ ขอบคุณมากถ้าช่วยกดไลก์หรือรีวิวร้านบนแผนที่ให้เราค่ะ ⭐\n\nด้วยรักและใส่ใจ ทีมงานร้าน Salsa Mexicana",
+  en: [
+    "Thank you for your order! ❤️\nWe're already cooking - everything will be on your table soon.\n\n🎁 Free ice cream\nWhen your order arrives, leave a review with a photo of your dish on Google Maps and show it to your waiter - they'll bring you an ice cream.",
+    { l: "⭐ Leave a review on Google Maps", b: "⭐ Review on Google Maps", u: "go" },
+    "While you wait, follow us - that's where we share deals, new dishes and parties first:",
+    { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
+    "With love, the Salsa Mexicana team 🌮",
+  ],
+  th: [
+    "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nเรากำลังเตรียมอาหาร อีกสักครู่จะเสิร์ฟที่โต๊ะค่ะ\n\n🎁 รับไอศกรีมฟรี\nเมื่อได้รับอาหารแล้ว รีวิวร้านบน Google Maps พร้อมรูปอาหาร แล้วโชว์รีวิวให้พนักงานดู - เราจะนำไอศกรีมมาเสิร์ฟให้ค่ะ",
+    { l: "⭐ รีวิวร้านบน Google Maps", u: "go" },
+    "ระหว่างรอ กดติดตามเราได้เลย - เราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นี่ก่อนใครค่ะ:",
+    { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
+    "ด้วยรัก ทีมงาน Salsa Mexicana 🌮",
+  ],
 };
 
 const DESSERTS = [
