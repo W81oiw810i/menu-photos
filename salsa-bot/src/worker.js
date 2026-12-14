@@ -146,9 +146,27 @@ async function tg(env, method, body) {
   return r.json();
 }
 
+// QR menu on our own address (MENU_HOST, e.g. salsa.guideth.win): show the menu from GitHub Pages
+async function serveMenu(req, env, url) {
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response("method not allowed", { status: 405 });
+  const base = (env.MENU_ORIGIN || "https://w81oiw810i.github.io/menu-photos").replace(/\/$/, "");
+  const path = url.pathname === "/" ? "/salsa-menu-obsidian/" : url.pathname;
+  const r = await fetch(base + path + url.search, { method: req.method, redirect: "manual", cf: { cacheTtl: 300 } });
+  const h = new Headers(r.headers);
+  const loc = h.get("Location");
+  if (loc) {
+    // keep the guest on our address when GitHub adds a trailing slash
+    const t = new URL(loc, base + path);
+    const prefix = new URL(base + "/").pathname;
+    if (t.href.startsWith(base + "/")) h.set("Location", "/" + t.pathname.slice(prefix.length) + t.search);
+  }
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (env.MENU_HOST && url.hostname === env.MENU_HOST) return serveMenu(req, env, url);
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (!env.BOT_TOKEN) return json({ ok: false, error: "BOT_TOKEN secret is not set" }, 500);
     const stub = env.STORE.get(env.STORE.idFromName("main"));
