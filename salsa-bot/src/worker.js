@@ -14,6 +14,7 @@ const L = {
     waiterBtn: "🙋 Позвать официанта", billBtn: "🧾 Попросить счёт", menuBtn: "📖 Открыть меню",
     waiterOk: "🙋 Официант уже идёт к вашему столику.",
     billOk: "🧾 Счёт сейчас принесут.",
+    waiterSent: "🙋 Вызов отправлен - официант скоро подойдёт.", billSent: "🧾 Запрос счёта отправлен - скоро принесём.",
     dessertQ: "Как вам блюда? 😊\nМожет, что-нибудь сладкое на десерт?",
     noThanks: "Нет, спасибо",
     dessertOk: (n) => `Отлично! ${n} уже готовим 🙌`,
@@ -35,6 +36,7 @@ const L = {
     waiterBtn: "🙋 Call a waiter", billBtn: "🧾 Ask for the bill", menuBtn: "📖 Open menu",
     waiterOk: "🙋 A waiter is on the way to your table.",
     billOk: "🧾 Your bill is on the way.",
+    waiterSent: "🙋 Your call has been sent - a waiter will come shortly.", billSent: "🧾 Your bill request has been sent - we'll bring it shortly.",
     dessertQ: "How is everything? 😊\nWould you like something sweet for dessert?",
     noThanks: "No, thanks",
     dessertOk: (n) => `Great! ${n} is being prepared 🙌`,
@@ -56,6 +58,7 @@ const L = {
     waiterBtn: "🙋 เรียกพนักงาน", billBtn: "🧾 เช็คบิล", menuBtn: "📖 เปิดเมนู",
     waiterOk: "🙋 พนักงานกำลังไปที่โต๊ะของคุณค่ะ",
     billOk: "🧾 พนักงานกำลังนำบิลไปให้ค่ะ",
+    waiterSent: "🙋 ส่งเรียกพนักงานแล้วค่ะ รอสักครู่นะคะ", billSent: "🧾 ส่งคำขอเช็คบิลแล้วค่ะ รอสักครู่นะคะ",
     dessertQ: "อาหารเป็นอย่างไรบ้างคะ 😊\nรับของหวานเพิ่มไหมคะ",
     noThanks: "ไม่เป็นไร ขอบคุณ",
     dessertOk: (n) => `เยี่ยมเลย! กำลังเตรียม ${n} ให้ค่ะ 🙌`,
@@ -119,13 +122,17 @@ const QUICK = {
   t: { th: "⏱ 15 นาที", ru: "⏱ Ваш заказ готовится, он будет у вас примерно через 15 минут.", en: "⏱ Your order is being prepared, it will be with you in about 15 minutes." },
   n: { th: "❌ ของหมด", ru: "😔 К сожалению, одной из позиций вашего заказа сейчас нет. Официант подойдёт и предложит замену.", en: "😔 Sorry, one of the items in your order is not available right now. A waiter will come and suggest a replacement." },
   c: { th: "🙋 ไปที่โต๊ะ", ru: "🙋 Официант уже идёт к вашему столику.", en: "🙋 A waiter is on the way to your table." },
+  b: { th: "🧾 นำบิลไป", ru: "🧾 Счёт сейчас принесут.", en: "🧾 Your bill is on the way." },
 };
 const QUICK_TH = {
   t: "⏱ อาหารกำลังเตรียมค่ะ อีกประมาณ 15 นาทีจะได้รับค่ะ",
   n: "😔 ขออภัยค่ะ มีบางรายการในออเดอร์หมดชั่วคราว พนักงานจะไปแนะนำเมนูทดแทนค่ะ",
   c: "🙋 พนักงานกำลังไปที่โต๊ะของคุณค่ะ",
+  b: "🧾 พนักงานกำลังนำบิลไปให้ค่ะ",
 };
 const qkb = (g) => [[{ text: "⏱ 15 นาที / 15 мин", callback_data: "q:t:" + g }, { text: "❌ หมด / Нет в наличии", callback_data: "q:n:" + g }], [{ text: "🙋 ไปที่โต๊ะ / Иду к столу", callback_data: "q:c:" + g }]];
+// staff button under a "bill" call from the guest
+const billKb = (g) => [{ text: "🧾 นำบิลไป / Несу счёт", callback_data: "q:b:" + g }];
 const LANG_NAME = { ru: "Russian", en: "English", th: "Thai" };
 // always-visible guest buttons: LINE rich menu (image) and Telegram reply keyboard
 const RM_VER = "v2";
@@ -742,7 +749,8 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     st.lang = lang; st.table = table; await this.s.put("u:" + chat, st);
     const k = await this.s.get("kitchen");
     if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🙋 โต๊ะ ${esc(table)}: เรียกพนักงาน\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [qkb(chat)[1]] } });
-    return this.out(chat, { text: T(lang).waiterOk, gk: lang });
+    // with a kitchen group the guest hears "on the way" only after the staff presses the button
+    return this.out(chat, { text: k ? T(lang).waiterSent : T(lang).waiterOk, gk: lang });
   }
 
   async askSocial(chat) {
@@ -867,8 +875,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
 
     if (data === "w" || data === "b") {
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}: เรียกพนักงาน` : `🧾 ${tbl}: ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [qkb(chat)[1]] } });
-      await this.out(chat, { text: data === "w" ? t.waiterOk : t.billOk });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}: เรียกพนักงาน` : `🧾 ${tbl}: ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [data === "w" ? qkb(chat)[1] : billKb(chat)] } });
+      // with a kitchen group the guest hears "on the way" only after the staff presses the button
+      await this.out(chat, { text: data === "w" ? (k ? t.waiterSent : t.waiterOk) : (k ? t.billSent : t.billOk) });
       return;
     }
     if (data === "m") return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat), p: 1 }]] });
