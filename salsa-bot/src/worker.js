@@ -76,23 +76,28 @@ const T = (lang) => L[lang] || L.en;
 const FLAV_TH = ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"];
 const IG = "https://www.instagram.com/salsamexicanapatong/", FB = "https://www.facebook.com/Salsamexicanapatong";
 const SOCIAL = {
-  // links in the text itself: LINE makes them clickable only in a plain text message (no buttons)
-  ru: `Спасибо за заказ! ❤️
-Уже готовим - скоро всё будет на вашем столе.
-
-🎁 Мороженое в подарок
-Когда вам принесут ваш заказ, оставьте отзыв на Яндекс Картах или Google Maps с фото блюда и покажите его официанту - он принесёт вам мороженое.
-
-⭐ Яндекс Карты: {ya}
-⭐ Google Maps: {go}
-
-Пока ждёте, подпишитесь на нас - там мы первыми рассказываем об акциях, новых блюдах и вечеринках:
-📷 Instagram: ${IG}
-👍 Facebook: ${FB}
-
-С любовью, команда Salsa Mexicana 🌮`,
-  en: "Thank you for your order! ❤️\nIt's already being prepared and will be on your table soon.\nWhile you wait, follow Salsa Mexicana on social media 😉\nThat's where we share deals, new dishes and parties first.\n\nAnd after your meal, we'd be very grateful for a like or a review on the map ⭐\n\nWith love and care, the Salsa Mexicana team",
-  th: "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nอาหารกำลังเตรียมและจะเสิร์ฟที่โต๊ะเร็วๆ นี้ค่ะ\nระหว่างรอ ฝากกดติดตาม Salsa Mexicana บนโซเชียลมีเดียด้วยนะคะ 😉\nเราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นั่นก่อนใครค่ะ\n\nหลังทานเสร็จ ขอบคุณมากถ้าช่วยกดไลก์หรือรีวิวร้านบนแผนที่ให้เราค่ะ ⭐\n\nด้วยรักและใส่ใจ ทีมงานร้าน Salsa Mexicana",
+  // ru: parts - plain text blocks and link lines {l: label, b: shorter LINE button label, u: link code}; links hidden in words (see askSocial)
+  ru: [
+    "Спасибо за заказ! ❤️\nУже готовим - скоро всё будет на вашем столе.\n\n🎁 Мороженое в подарок\nКогда вам принесут ваш заказ, оставьте отзыв на Яндекс Картах или Google Maps с фото блюда и покажите его официанту - он принесёт вам мороженое.",
+    { l: "⭐ Оставить отзыв в Яндекс Картах", b: "⭐ Отзыв в Яндекс Картах", u: "ya" }, { l: "⭐ Оставить отзыв в Google Maps", b: "⭐ Отзыв в Google Maps", u: "go" },
+    "Пока ждёте, подпишитесь на нас - там мы первыми рассказываем об акциях, новых блюдах и вечеринках:",
+    { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
+    "С любовью, команда Salsa Mexicana 🌮",
+  ],
+  en: [
+    "Thank you for your order! ❤️\nWe're already cooking - everything will be on your table soon.\n\n🎁 Free ice cream\nWhen your order arrives, leave a review with a photo of your dish on Google Maps and show it to your waiter - they'll bring you an ice cream.",
+    { l: "⭐ Leave a review on Google Maps", b: "⭐ Review on Google Maps", u: "go" },
+    "While you wait, follow us - that's where we share deals, new dishes and parties first:",
+    { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
+    "With love, the Salsa Mexicana team 🌮",
+  ],
+  th: [
+    "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nเรากำลังเตรียมอาหาร อีกสักครู่จะเสิร์ฟที่โต๊ะค่ะ\n\n🎁 รับไอศกรีมฟรี\nเมื่อได้รับอาหารแล้ว รีวิวร้านบน Google Maps พร้อมรูปอาหาร แล้วโชว์รีวิวให้พนักงานดู - เราจะนำไอศกรีมมาเสิร์ฟให้ค่ะ",
+    { l: "⭐ รีวิวร้านบน Google Maps", u: "go" },
+    "ระหว่างรอ กดติดตามเราได้เลย - เราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นี่ก่อนใครค่ะ:",
+    { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
+    "ด้วยรัก ทีมงาน Salsa Mexicana 🌮",
+  ],
 };
 
 const DESSERTS = [
@@ -381,7 +386,8 @@ export class Store {
     const text = String(m.html ? String(m.text).replace(/<a [^>]*>(.*?)<\/a>/g, "$1").replace(/<[^>]+>/g, "") : m.text || "");
     const btns = (m.kb || []).flat();
     let msg;
-    if (!btns.length && !m.photo) msg = { type: "text", text: text.slice(0, 4900) };
+    if (m.lineBody) msg = { type: "flex", altText: text.slice(0, 390) || "Salsa Mexicana", contents: { type: "bubble", body: { type: "box", layout: "vertical", spacing: "md", contents: m.lineBody } } };
+    else if (!btns.length && !m.photo) msg = { type: "text", text: text.slice(0, 4900) };
     else {
       const b = { type: "bubble", body: { type: "box", layout: "vertical", contents: [{ type: "text", text: text.slice(0, 2000) || " ", wrap: true }] } };
       if (m.photo) b.hero = { type: "image", url: m.photo, size: "full", aspectRatio: "4:3", aspectMode: "cover" };
@@ -539,7 +545,7 @@ export class Store {
       const r = await tg(this.env, "sendPhoto", { chat_id: chat, photo: m.photo, caption: m.text, ...extra });
       if (r.ok) return r;
     }
-    return tg(this.env, "sendMessage", { chat_id: chat, text: m.text, ...extra, ...(m.html || m.noPreview ? { link_preview_options: { is_disabled: true } } : {}) });
+    return tg(this.env, "sendMessage", { chat_id: chat, text: m.text, ...extra, ...(m.html ? { link_preview_options: { is_disabled: true } } : {}) });
   }
 
   // ---------- text from a guest (both channels) ----------
@@ -744,9 +750,23 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (st.socialAsked) return;
     st.socialAsked = 1; st.socialAt = Date.now(); await this.s.put("u:" + chat, st);
     const lang = st.lang || "en";
-    const text = (SOCIAL[lang] || SOCIAL.en).replace("{ya}", this.env.YANDEX_REVIEW || "").replace("{go}", this.env.GOOGLE_REVIEW || "");
-    // a text with its own links goes without buttons (plain text = clickable links in LINE)
-    if (text.includes("http")) return this.out(chat, { text, gk: lang, noPreview: true });
+    const soc = SOCIAL[lang] || SOCIAL.en;
+    if (Array.isArray(soc)) {
+      // Telegram: words are links (HTML); LINE: same text with a button in place of each link line
+      const parts = soc.map((x) => (typeof x === "string" ? x : { ...x, href: this.linkUrl(x.u) })).filter((x) => typeof x === "string" || x.href);
+      let html = "", prevLink = false;
+      for (const x of parts) {
+        const link = typeof x !== "string";
+        if (html) html += link && (prevLink || html.endsWith(":")) ? "\n" : "\n\n";
+        html += link ? `<a href="${esc(x.href)}">${esc(x.l)}</a>` : esc(x);
+        prevLink = link;
+      }
+      const lineBody = parts.map((x) => (typeof x === "string"
+        ? { type: "text", text: x, wrap: true }
+        : { type: "button", height: "sm", style: "secondary", action: { type: "uri", label: (x.b || x.l).slice(0, 40), uri: x.href } }));
+      return this.out(chat, { text: html, html: true, gk: lang, lineBody });
+    }
+    const text = soc;
     const kb = [[{ t: "📸 Instagram", u: IG, p: 1 }], [{ t: "👍 Facebook", u: FB }], [{ t: "⭐ Google Maps", u: this.env.GOOGLE_REVIEW }]];
     if (lang === "ru" && this.env.YANDEX_REVIEW) kb.push([{ t: "⭐ Яндекс Карты", u: this.env.YANDEX_REVIEW }]);
     return this.out(chat, { text, kb, gk: lang });
