@@ -349,7 +349,7 @@ export class Store {
     const lang = st.lang || (m.from && m.from.language_code === "ru" ? "ru" : m.from && m.from.language_code === "th" ? "th" : "en");
 
     const start = text.match(/^\/start(?:\s+([A-Za-z0-9]+))?/);
-    const wm = start && start[1] && start[1].match(/^w(\d{1,4})(ru|en|th)?$/);
+    const wm = start && start[1] && start[1].match(/^w(\d{0,4})(ru|en|th)?$/);
     if (wm) return this.callWaiter(chat, m.from, wm[1], wm[2] || lang);
     if (start && start[1]) return this.takeOrder(chat, m.from, start[1]);
     if (start || /^\/menu/.test(text)) {
@@ -525,7 +525,7 @@ export class Store {
   // menu link with the guest's table, so the menu does not ask for it again
   async menuUrl(chat) {
     const st = (await this.s.get("u:" + chat)) || {};
-    const tbl = String(st.table || "").replace(/\D/g, "");
+    const tbl = this.env.ASK_TABLE === "1" ? String(st.table || "").replace(/\D/g, "") : "";
     return this.env.MENU_URL + (tbl ? (this.env.MENU_URL.includes("?") ? "&" : "?") + "table=" + tbl : "");
   }
 
@@ -568,7 +568,7 @@ export class Store {
     }
     const om = text.match(/#([0-9a-f]{12})(?![0-9a-z])/i);
     if (om) return this.takeOrder(chat, from, om[1].toLowerCase());
-    const wm = text.match(/#w(\d{1,4})(ru|en|th)?(?![0-9a-z])/i);
+    const wm = text.match(/#w(\d{0,4})(ru|en|th)?(?![0-9a-z])/i);
     if (wm) return this.callWaiter(chat, from, wm[1], wm[2] || lang);
     if (/^\/start/.test(text)) return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat), p: 1 }]], gk: lang });
     if (/^\/reset/.test(text)) {
@@ -580,7 +580,7 @@ export class Store {
       const k = await this.s.get("kitchen");
       if (k) {
         const th = await this.translate(text, "th");
-        await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}${th !== text ? "\n🇹🇭 " + esc(th) : ""}\n\n↩️ ตอบกลับข้อความนี้เพื่อส่งถึงลูกค้า / Ответьте (Reply), чтобы написать гостю` });
+        await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${this.env.ASK_TABLE === "1" && st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}${th !== text ? "\n🇹🇭 " + esc(th) : ""}\n\n↩️ ตอบกลับข้อความนี้เพื่อส่งถึงลูกค้า / Ответьте (Reply), чтобы написать гостю` });
         st.staffAt = Date.now(); await this.s.put("u:" + chat, st);
         return this.out(chat, { text: T(st.lang || lang).free, gk: st.lang || lang });
       }
@@ -595,7 +595,7 @@ export class Store {
     // free text without AI: forward to staff
     const k = await this.s.get("kitchen");
     if (k && text) {
-      await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
+      await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${this.env.ASK_TABLE === "1" && st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
     }
     return this.out(chat, { text: T(lang2).free, gk: lang2 });
   }
@@ -620,7 +620,7 @@ Rules:
 RESTAURANT INFO (true facts you may use):
 - There are no ice-cream or review promotions now; do not promise any gifts.
 - Specials: Frozen lime Margarita (with salted rim), Sizzling Fajitas (our Mexican bestseller), Tom Yum Goong (authentic Thai soup with shrimp).
-${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.
+${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}${this.env.ASK_TABLE === "1" ? `- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.` : "- Never ask the guest for a table number; the waiter finds the guest by name."}
 Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
       { type: "text", text: "MENU (index|category|English|Russian|Thai|price ฿ or variants|description):\n" + MENU_TXT, cache_control: { type: "ephemeral" } },
     ];
@@ -664,13 +664,13 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     } catch (e) { console.log("ai fail", e && e.stack); }
     if (!out || !out.reply) {
       const k = await this.s.get("kitchen");
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${this.env.ASK_TABLE === "1" && st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
       return this.out(chat, { text: T(lang).free, gk: lang });
     }
-    if (out.table) st.table = String(out.table).replace(/\D/g, "").slice(0, 4) || st.table;
+    if (out.table && this.env.ASK_TABLE === "1") st.table = String(out.table).replace(/\D/g, "").slice(0, 4) || st.table;
     st.h = [...msgs, { role: "assistant", content: [out.reply, ...(Array.isArray(out.list) ? out.list.map((x) => "• " + x) : []), out.outro || ""].join("\n") }].slice(-12);
     const k = await this.s.get("kitchen");
-    if (out.staff && k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `❓ ${st.table ? "โต๊ะ " + esc(st.table) : "?"}: ${esc(out.staff)}\n💬 «${esc(text)}»\n👤 ${this.who(from, chat)}` });
+    if (out.staff && k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `❓ ${this.env.ASK_TABLE === "1" && st.table ? "โต๊ะ " + esc(st.table) + ": " : ""}${esc(out.staff)}\n💬 «${esc(text)}»\n👤 ${this.who(from, chat)}` });
     const add = (Array.isArray(out.add) ? out.add : []).map((a) => this.line(a)).filter(Boolean);
     let kb = null;
     if (add.length) {
@@ -714,7 +714,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (!st.visitAt || Date.now() - st.visitAt > Number(this.env.VISIT_GAP_MIN || 180) * 6e4) {
       st.visitAt = Date.now(); delete st.dessertPlanned; delete st.dessertAsked; delete st.reviewAsked; delete st.giftDone; delete st.socialAsked; delete st.socialPlanned;
     }
-    st.lang = lang; st.table = o.table; st.orders = (st.orders || 0) + 1; delete st.reviewPlanned;
+    st.lang = lang; st.table = this.env.ASK_TABLE === "1" ? o.table : ""; st.orders = (st.orders || 0) + 1; delete st.reviewPlanned;
     await this.s.put("u:" + chat, st);
 
     const t = T(lang);
@@ -746,9 +746,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
 
   async callWaiter(chat, from, table, lang) {
     const st = (await this.s.get("u:" + chat)) || {};
-    st.lang = lang; st.table = table; await this.s.put("u:" + chat, st);
+    st.lang = lang; st.table = this.env.ASK_TABLE === "1" ? table : ""; table = st.table; await this.s.put("u:" + chat, st);
     const k = await this.s.get("kitchen");
-    if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🙋 โต๊ะ ${esc(table)}: เรียกพนักงาน\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [qkb(chat)[1]] } });
+    if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🙋 ${table ? "โต๊ะ " + esc(table) + ": " : ""}เรียกพนักงาน\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [qkb(chat)[1]] } });
     // with a kitchen group the guest hears "on the way" only after the staff presses the button
     return this.out(chat, { text: k ? T(lang).waiterSent : T(lang).waiterOk, gk: lang });
   }
@@ -782,8 +782,8 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
 
   async reviewShot(chat, from, st, lang, src) {
     const t = T(lang), k = await this.s.get("kitchen");
-    const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
-    const cap = `📸 ${tbl}: รูปจากลูกค้า\n👤 ${this.who(from, chat)}`;
+    const tbl = this.env.ASK_TABLE === "1" && st.table ? `โต๊ะ ${esc(st.table)}: ` : "";
+    const cap = `📸 ${tbl}รูปจากลูกค้า\n👤 ${this.who(from, chat)}`;
     if (k && src.tg) await this.km(chat, "sendPhoto", { chat_id: k, photo: src.tg, parse_mode: "HTML", caption: cap });
     if (k && src.line) {
       let sent = false;
@@ -872,10 +872,10 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     const st = (await this.s.get("u:" + chat)) || {};
     const lang = st.lang || "en", t = T(lang);
     const k = await this.s.get("kitchen");
-    const tbl = st.table ? `โต๊ะ ${esc(st.table)}` : "?";
+    const tbl = this.env.ASK_TABLE === "1" && st.table ? `โต๊ะ ${esc(st.table)}: ` : "";
 
     if (data === "w" || data === "b") {
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}: เรียกพนักงาน` : `🧾 ${tbl}: ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [data === "w" ? qkb(chat)[1] : billKb(chat)] } });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}เรียกพนักงาน` : `🧾 ${tbl}ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [data === "w" ? qkb(chat)[1] : billKb(chat)] } });
       // with a kitchen group the guest hears "on the way" only after the staff presses the button
       await this.out(chat, { text: data === "w" ? (k ? t.waiterSent : t.waiterOk) : (k ? t.billSent : t.billOk) });
       return;
@@ -887,18 +887,18 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       if (data !== "p:ok" || !pend || !pend.length) return this.out(chat, { text: okT[1], gk: lang });
       const lines = pend.map((a, n) => `${n + 1}. ${esc(a.e)}${a.v ? " (" + esc(a.v) + ")" : ""}\nx ${a.q} = ${a.sum} ฿${a.note ? "\n⚠️ " + esc(a.note) : ""}`);
       const sum = pend.reduce((x, a) => x + a.sum, 0);
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `➕ ${tbl}: เพิ่มออเดอร์\n${lines.join("\n\n")}\n\nรวม: ${sum} ฿\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [[{ text: "✅ รับออเดอร์ / Принято", callback_data: "a:" + chat }], ...qkb(chat)] } });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `➕ ${tbl}เพิ่มออเดอร์\n${lines.join("\n\n")}\n\nรวม: ${sum} ฿\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [[{ text: "✅ รับออเดอร์ / Принято", callback_data: "a:" + chat }], ...qkb(chat)] } });
       return this.out(chat, { text: okT[0], gk: lang });
     }
     if (data.startsWith("f:")) {
       const i = Number(data.slice(2)) || 0;
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🍨 ${tbl}: ไอศกรีมฟรี (รีวิว) - ${FLAV_TH[i]}\n👤 ${this.who(from, chat)}` });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🍨 ${tbl}ไอศกรีมฟรี (รีวิว) - ${FLAV_TH[i]}\n👤 ${this.who(from, chat)}` });
       return this.out(chat, { text: t.giftOk(t.flavors[i]), gk: lang });
     }
     if (data.startsWith("d:")) {
       const d = DESSERTS.find((x) => "d:" + x.id === data);
       if (!d) return this.out(chat, { text: t.dessertNo, gk: lang });
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🍨 ${tbl}: เพิ่ม ${esc(d.th)} x 1${d.p ? ` = ${d.p} ฿` : ""}\n👤 ${this.who(from, chat)}` });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `🍨 ${tbl}เพิ่ม ${esc(d.th)} x 1${d.p ? ` = ${d.p} ฿` : ""}\n👤 ${this.who(from, chat)}` });
       await this.out(chat, { text: t.dessertOk(d[lang]), gk: lang });
     }
   }
