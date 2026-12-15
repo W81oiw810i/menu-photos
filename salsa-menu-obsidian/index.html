@@ -538,8 +538,10 @@ th:{"hello": "ยินดีต้อนรับสู่", "desc": "ราย
 let lang=(()=>{const n=(navigator.language||"ru").toLowerCase();return n.startsWith("ru")?"ru":n.startsWith("th")?"th":"en"})();
 try{lang=localStorage.getItem("sm_lang")||lang}catch(e){}
 const qs=new URLSearchParams(location.search);
-let table=qs.get("table")||qs.get("t")||"";
-const tableFromQR=!!table;
+// table numbers are switched off for now (test): set ASK_TABLE=true to bring them back
+const ASK_TABLE=false;
+let table=ASK_TABLE?(qs.get("table")||qs.get("t")||""):"";
+const tableFromQR=!ASK_TABLE||!!table;
 let dWish=false,cedit=null,cwOpen=false,openD=new Set(),openN=new Set(),inote={},NOTES=[""];let cart={},tags=new Set(),cmt="",curCat=-1,query="";
 let phone="";try{phone=localStorage.getItem("sm_phone")||""}catch(e){}
 const $=id=>document.getElementById(id);
@@ -578,7 +580,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function renderHome(){
  const t=T[lang];
  $("hello").textContent=t.hello;$("lang").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.l==lang));document.documentElement.lang=lang;
- $("tblBtn").textContent=table?t.table+" "+table:t.pick;
+ $("tblBtn").textContent=table?t.table+" "+table:t.pick;if(!ASK_TABLE)$("tblBtn").style.display="none";
  $("tPromo").textContent=t.promo;$("tCats").textContent=t.cats;cbxR();
  $("tWaiter").textContent=t.waiter;$("tWaiterS").textContent=t.waiterS;
  ["Menu","Search","Cart","Waiter"].forEach(k=>$("tn"+k).textContent=t["n"+k]);
@@ -689,7 +691,7 @@ let preT=0;document.addEventListener("input",e=>{const el=e.target;if(!el||!(el.
 function bad(el,msg){el.focus();el.style.borderColor="var(--red)";let e=el.nextElementSibling;if(!e||!e.classList||!e.classList.contains("err")){e=document.createElement("div");e.className="err";el.after(e)}e.textContent=msg}
 async function send(mode){
  const t=T[lang];if(cedit){const pe0=$("ph");if(pe0)phone=pe0.value;cSave()}
- if(!table){const el=$("tIn");if(el)bad(el,t.needTable);else askTable();return}
+ if(ASK_TABLE&&!table){const el=$("tIn");if(el)bad(el,t.needTable);else askTable();return}
  const pe=$("ph");if(pe)phone=pe.value;
  
  try{localStorage.setItem("sm_phone",phone)}catch(e){}
@@ -699,11 +701,11 @@ async function send(mode){
  if(btn){btn.disabled=false;btn.classList.remove("busy")}
  const SEP="- - - - - - - - - -";
  const thItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_TH[it.v[v][0]]||V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${[...nt.t.slice().sort((a,b)=>sk(a)-sk(b)).map(i=>TAGS[i][2]),...(nt.c?[NT[k]?NT[k]+(NT[k]!==nt.c?" (แปลอัตโนมัติ)":""):nt.c+" (แปลไม่สำเร็จ)"]:[])].join(", ")}`;return l});
- let th=`ออเดอร์ - โต๊ะ ${table}\n`+thItems.join("\n\n")+`\n\nรวม: ${fmt(sum())}`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh||cm}`+(!cmTh?" (แปลไม่สำเร็จ)":cmTh!==cm?" (แปลอัตโนมัติ)":"");
+ let th=`ออเดอร์${table?" - โต๊ะ "+table:""}\n`+thItems.join("\n\n")+`\n\nรวม: ${fmt(sum())}`;if(tg_.length)th+=`\n⚠️ ${tg_.map(i=>TAGS[i][2]).join(", ")}`;if(cm)th+=`\nหมายเหตุ: ${cmTh||cm}`+(!cmTh?" (แปลไม่สำเร็จ)":cmTh!==cm?" (แปลอัตโนมัติ)":"");
  const ruItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+it.v[v][0]+")":"";let l=`${n+1}. ${it.n}${vv}\n× ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,0)}`;return l});
- let ru=`Ваш Заказ - Стол ${table}\n`+ruItems.join("\n\n")+`\n\nИтого: ${fmt(sum())}`;if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;if(cm)ru+=`\nКомментарий: ${cm}`;
+ let ru=`Ваш Заказ${table?" - Стол "+table:""}\n`+ruItems.join("\n\n")+`\n\nИтого: ${fmt(sum())}`;if(tg_.length)ru+=`\n⚠️ ${tg_.map(i=>TAGS[i][0]).join(", ")}`;if(cm)ru+=`\nКомментарий: ${cm}`;
  const enItems=ks.map((k,n)=>{const[i,v]=k.split("|");const it=MENU.items[i];const vv=v!==""?" ("+(V_EN[it.v[v][0]]||it.v[v][0])+")":"";let l=`${n+1}. ${it.e}${vv}\nx ${cart[k]} = ${fmt(priceOf(k)*cart[k])}`;const nt=knote(k);if(nt)l+=`\n⚠️ ${nTxt(nt,1)}`;return l});
- let en=`Your Order - Table ${table}\n`+enItems.join("\n\n")+`\n\nTotal: ${fmt(sum())}`;if(tg_.length)en+=`\n⚠️ ${tg_.map(i=>TAGS[i][1]).join(", ")}`;if(cm)en+=`\nComment: ${cm}`;
+ let en=`Your Order${table?" - Table "+table:""}\n`+enItems.join("\n\n")+`\n\nTotal: ${fmt(sum())}`;if(tg_.length)en+=`\n⚠️ ${tg_.map(i=>TAGS[i][1]).join(", ")}`;if(cm)en+=`\nComment: ${cm}`;
  const guest=lang=="ru"?ru:lang=="en"?en:"";
  if(CONFIG.bot&&(mode=="tg"||mode=="line")){if(btn){btn.disabled=true;btn.classList.add("busy")}
   try{const r=await fetch(CONFIG.bot+"/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang,table,guest:guest||th,th})});const j=await r.json();if(mode=="line"&&j.line){location.href=j.line;if(btn){btn.disabled=false;btn.classList.remove("busy")}return}if(mode!="line"&&j.url){goTg(j.url);if(btn){btn.disabled=false;btn.classList.remove("busy")}return}}catch(e){}
@@ -711,9 +713,9 @@ async function send(mode){
  const d=normPhone(phone);
  wa((guest?guest+"\n\n"+SEP+"\n\n":"")+th);
 }
-function waiter(){if(!table){askTable(waiter);return}let ch="wa";try{ch=localStorage.getItem("sm_ch")||"wa"}catch(e){}if(CONFIG.bot&&CONFIG.line&&ch=="line"){location.href="https://line.me/R/oaMessage/"+CONFIG.line+"/?"+encodeURIComponent("🙋 #w"+String(table).replace(/\D/g,"")+lang);return}if(CONFIG.bot&&ch=="tg"){goTg("https://t.me/"+CONFIG.botName+"?start=w"+String(table).replace(/\D/g,"")+lang);return}const d=normPhone(phone);
- const th=`🙋 พนักงาน กรุณามาที่โต๊ะ #${table}`;
- const g=lang=="ru"?`🙋 Официант, подойдите, пожалуйста, к моему столику #${table}`:lang=="en"?`🙋 Waiter, please come to my table #${table}`:"";
+function waiter(){if(ASK_TABLE&&!table){askTable(waiter);return}let ch="wa";try{ch=localStorage.getItem("sm_ch")||"wa"}catch(e){}if(CONFIG.bot&&CONFIG.line&&ch=="line"){location.href="https://line.me/R/oaMessage/"+CONFIG.line+"/?"+encodeURIComponent("🙋 #w"+String(table).replace(/\D/g,"")+lang);return}if(CONFIG.bot&&ch=="tg"){goTg("https://t.me/"+CONFIG.botName+"?start=w"+String(table).replace(/\D/g,"")+lang);return}const d=normPhone(phone);
+ const th=table?`🙋 พนักงาน กรุณามาที่โต๊ะ #${table}`:`🙋 พนักงาน กรุณามาที่โต๊ะของฉัน`;
+ const nr=table?" #"+table:"";const g=lang=="ru"?`🙋 Официант, подойдите, пожалуйста, к моему столику${nr}`:lang=="en"?`🙋 Waiter, please come to my table${nr}`:"";
  wa(g?g+"\n\n- - - - - - - - - -\n\n"+th:th)}
 
 // sheet & table

@@ -15,6 +15,8 @@ tag = "v1"
 new_sqlite_classes = ["Store"]
 
 [vars]
+# table numbers: "1" = ask and show the table, "0" = no table numbers (test period)
+ASK_TABLE = "0"
 MENU_HOST = "salsa.guideth.win"
 AI_MODEL = "claude-haiku-5-5"
 IMG_BASE = "https://w81oiw810i.github.io/menu-photos/salsa/"
