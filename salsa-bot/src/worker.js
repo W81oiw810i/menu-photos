@@ -143,6 +143,19 @@ const LINKBTN = {
   ya: { label: "⭐ Яндекс Карты", open: { ru: "Будем благодарны за отзыв в Яндекс Картах ⭐", en: "We'd be grateful for a review on Yandex Maps ⭐", th: "ขอบคุณมากถ้าช่วยรีวิวเราบน Yandex Maps ค่ะ ⭐" }, btn: "⭐ Яндекс Карты" },
 };
 let LAST_LINE_ERR = null;
+// "Service charge 7%" + amount to pay, from the total line of the order text the menu made
+// (menu prices do not include it); empty if the total is not found
+const SVC = 0.07;
+function svcLines(text, lang) {
+  const m = String(text || "").match(/(?:Итого|Total|รวม)\s*:\s*([\d\s\u00a0\u202f.,]+)/);
+  const sum = m ? Number(m[1].replace(/\D/g, "")) : 0;
+  if (!sum) return "";
+  const f = (n) => n.toLocaleString("ru-RU").replace(/[\s\u00a0\u202f]/g, " ") + " ฿";
+  const svc = Math.round(sum * SVC);
+  const l = { ru: ["Service charge 7%", "К оплате"], en: ["Service charge 7%", "To pay"], th: ["ค่าบริการ (Service charge) 7%", "ยอดชำระ"] }[lang] || ["Service charge 7%", "To pay"];
+  return `${l[0]}: ${f(svc)}\n${l[1]}: ${f(sum + svc)}\n\n`;
+}
+
 async function lineApi(env, path, body) {
   const r = await fetch((env.LINE_API || "https://api.line.me") + path, {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.LINE_TOKEN }, body: JSON.stringify(body),
@@ -624,6 +637,7 @@ Rules:
 - If the guest asks for a waiter or the bill, tell them to press the button below.
 RESTAURANT INFO (true facts you may use):
 - There are no ice-cream or review promotions now; do not promise any gifts.
+- Menu prices do NOT include the 7% service charge: "Service charge 7%" is added to the bill (e.g. 1000 ฿ in the menu = 1070 ฿ to pay). Mention it only when the guest asks about the total, the bill, taxes, VAT or service charge.
 - Specials: Frozen lime Margarita (with salted rim), Sizzling Fajitas (our Mexican bestseller), Tom Yum Goong (authentic Thai soup with shrimp).
 ${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}${this.env.ASK_TABLE === "1" ? `- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.` : "- Never ask the guest for a table number; the waiter finds the guest by name."}
 Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
@@ -727,7 +741,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
 
     const t = T(lang);
     if (isLine(chat)) this.rm = await this.linkRichMenu(chat, lang);
-    await this.out(chat, { text: (o.guest ? o.guest + "\n\n" : "") + t.accepted, gk: lang });
+    await this.out(chat, { text: (o.guest ? o.guest + "\n\n" : "") + svcLines(o.guest, lang) + t.accepted, gk: lang });
     if (isLine(chat) && !st.friend && this.env.LINE_ID) {
       // profile API answers only for friends: if it works, the guest is already a friend
       const p = await lineGet(this.env, "/v2/bot/profile/" + String(chat).slice(2));
