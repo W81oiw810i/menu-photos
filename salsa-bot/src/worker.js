@@ -53,8 +53,8 @@ const L = {
     free: "I've passed your message to the staff 👍",
   },
   th: {
-    accepted: "✅ ส่งออเดอร์ไปที่ครัวแล้ว ชำระเงินกับพนักงาน",
-    kitchenOk: "👨‍🍳 ครัวรับออเดอร์แล้ว กำลังทำอาหารให้ค่ะ",
+    accepted: "✅ ส่งออเดอร์เข้าครัวแล้วค่ะ ชำระเงินกับพนักงานได้เลยค่ะ",
+    kitchenOk: "👨‍🍳 ครัวรับออเดอร์แล้ว กำลังเตรียมอาหารให้ค่ะ",
     waiterBtn: "🙋 เรียกพนักงาน", billBtn: "🧾 เช็คบิล", menuBtn: "📖 เปิดเมนู",
     waiterOk: "🙋 พนักงานกำลังไปที่โต๊ะของคุณค่ะ",
     billOk: "🧾 พนักงานกำลังนำบิลไปให้ค่ะ",
@@ -62,7 +62,7 @@ const L = {
     dessertQ: "อาหารเป็นอย่างไรบ้างคะ 😊\nรับของหวานเพิ่มไหมคะ",
     noThanks: "ไม่เป็นไร ขอบคุณ",
     dessertOk: (n) => `เยี่ยมเลย! กำลังเตรียม ${n} ให้ค่ะ 🙌`,
-    dessertNo: "ได้เลยค่ะ ต้องการอะไรเพิ่มกดปุ่มด้านล่างได้เลย",
+    dessertNo: "ได้เลยค่ะ ต้องการอะไรเพิ่ม กดปุ่มด้านล่างได้เลยค่ะ",
     addFriend: "➕ เพิ่มเพื่อน",
     friendQ: "เพิ่มเราเป็นเพื่อนใน LINE เพื่อรับการแจ้งเตือนเรื่องออเดอร์ค่ะ 👇",
     reviewQ: "ขอบคุณที่เลือก Salsa Mexicana ค่ะ 🌮\n\n🍨 รับไอศกรีมฟรี:\n1. รีวิวร้านบน Google Maps (ปุ่มด้านล่าง)\n2. ส่งสกรีนช็อตรีวิวมาที่แชทนี้\n3. เลือกรสชาติ แล้วเราจะนำไอศกรีมไปเสิร์ฟที่โต๊ะค่ะ",
@@ -70,8 +70,8 @@ const L = {
     flavors: ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"],
     giftOk: (f) => `🍨 กำลังนำไอศกรีม${f}ไปเสิร์ฟที่โต๊ะค่ะ`,
     giftDone: "คุณรับไอศกรีมจากรีวิวในรอบนี้แล้วค่ะ 🙂 ขอบคุณค่ะ",
-    hello: "สวัสดีค่ะ นี่คือบอทของ Salsa Mexicana 🌮\nเปิดเมนู เลือกอาหาร แล้วกดส่ง ออเดอร์จะมาที่นี่และส่งเข้าครัวทันที",
-    notFound: "ไม่พบออเดอร์นี้ กรุณาส่งออเดอร์จากเมนูอีกครั้ง",
+    hello: "สวัสดีค่ะ นี่คือแชทบอทของร้าน Salsa Mexicana 🌮\nเปิดเมนู เลือกอาหาร แล้วกด \"ส่ง\" ออเดอร์จะมาที่แชทนี้และส่งเข้าครัวทันทีค่ะ",
+    notFound: "ไม่พบออเดอร์นี้ค่ะ ลิงก์อาจหมดอายุแล้ว กรุณาส่งออเดอร์จากเมนูอีกครั้งนะคะ",
     free: "ส่งข้อความของคุณให้พนักงานแล้วค่ะ 👍",
   },
 };
@@ -95,17 +95,17 @@ const SOCIAL = {
     "With love, the Salsa Mexicana team 🌮",
   ],
   th: [
-    "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nเรากำลังเตรียมอาหาร อีกสักครู่จะเสิร์ฟที่โต๊ะค่ะ\n\n🎁 รับไอศกรีมฟรี\nเมื่อได้รับอาหารแล้ว รีวิวร้านบน Yandex Maps หรือ Google Maps พร้อมรูปอาหาร แล้วโชว์รีวิวให้พนักงานดู - เราจะนำไอศกรีมมาเสิร์ฟให้ค่ะ",
+    "ขอบคุณสำหรับออเดอร์ค่ะ ❤️\nเรากำลังเตรียมอาหาร อีกสักครู่จะนำไปเสิร์ฟที่โต๊ะค่ะ\n\n🎁 รับไอศกรีมฟรี\nเมื่อได้รับอาหารแล้ว รีวิวร้านบน Yandex Maps หรือ Google Maps พร้อมแนบรูปอาหาร แล้วโชว์รีวิวให้พนักงานดู พนักงานจะนำไอศกรีมมาเสิร์ฟให้ค่ะ",
     { l: "⭐ รีวิวร้านบน Yandex Maps", u: "ya" }, { l: "⭐ รีวิวร้านบน Google Maps", u: "go" },
-    "ระหว่างรอ กดติดตามเราได้เลย - เราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นี่ก่อนใครค่ะ:",
+    "ระหว่างรอ กดติดตามเราได้เลยค่ะ เราแจ้งโปรโมชั่น เมนูใหม่ และปาร์ตี้ที่นี่ก่อนใคร:",
     { l: "📷 Instagram", u: "ig" }, { l: "👍 Facebook", u: "fb" },
-    "ด้วยรัก ทีมงาน Salsa Mexicana 🌮",
+    "ด้วยรัก จากทีมงาน Salsa Mexicana 🌮",
   ],
 };
 
 const DESSERTS = [
-  { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "เชคช็อกโกแลต", p: 150, img: "312_chocolate-shake_v2.jpg" },
-  { id: "d2", ru: "Банановый шейк", en: "Banana Milk Shake", th: "มิลค์เชคกล้วย", p: 150, img: "310_banana-milk-shake.jpg" },
+  { id: "d1", ru: "Шоколадный шейк", en: "Chocolate Shake", th: "ช็อกโกแลตปั่น", p: 150, img: "312_chocolate-shake_v2.jpg" },
+  { id: "d2", ru: "Банановый шейк", en: "Banana Milk Shake", th: "กล้วยปั่นนมสด", p: 150, img: "310_banana-milk-shake.jpg" },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -125,7 +125,7 @@ const QUICK = {
   b: { th: "🧾 นำบิลไป", ru: "🧾 Счёт сейчас принесут.", en: "🧾 Your bill is on the way." },
 };
 const QUICK_TH = {
-  t: "⏱ อาหารกำลังเตรียมค่ะ อีกประมาณ 15 นาทีจะได้รับค่ะ",
+  t: "⏱ กำลังเตรียมอาหารให้ค่ะ อีกประมาณ 15 นาทีจะได้รับอาหารค่ะ",
   n: "😔 ขออภัยค่ะ มีบางรายการในออเดอร์หมดชั่วคราว พนักงานจะไปแนะนำเมนูทดแทนค่ะ",
   c: "🙋 พนักงานกำลังไปที่โต๊ะของคุณค่ะ",
   b: "🧾 พนักงานกำลังนำบิลไปให้ค่ะ",
@@ -623,7 +623,8 @@ Rules:
 - You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
 - If the guest asks for a waiter or the bill, tell them to press the button below.
 RESTAURANT INFO (true facts you may use):
-- There are no ice-cream or review promotions now; do not promise any gifts.
+- Free ice cream for a review: after the food arrives, the guest leaves a review with a photo of the dish on Google Maps or Yandex Maps and shows it to the waiter; the waiter brings an ice cream. Explain this only if the guest asks; promise no other gifts or discounts.
+- Menu prices do not include VAT: 7% VAT is added on top of the bill total.
 - Specials: Frozen lime Margarita (with salted rim), Sizzling Fajitas (our Mexican bestseller), Tom Yum Goong (authentic Thai soup with shrimp).
 ${this.env.EXTRA_INFO ? "- " + this.env.EXTRA_INFO + "\n" : ""}${this.env.ASK_TABLE === "1" ? `- Guest table: ${st.table || "unknown"}. If they order and the table is unknown, ask for the table number and set "table" when they tell you.` : "- Never ask the guest for a table number; the waiter finds the guest by name."}
 Always answer by calling the "respond" tool exactly once. Put the text for the guest only in "reply".` },
@@ -713,7 +714,11 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
 
   async takeOrder(chat, from, id) {
     const o = await this.s.get("o:" + id);
-    if (!o) return this.out(chat, { text: T(from && from.language_code === "ru" ? "ru" : "en").notFound });
+    if (!o) {
+      const st0 = (await this.s.get("u:" + chat)) || {};
+      const lc = from && from.language_code;
+      return this.out(chat, { text: T(st0.lang || (lc === "ru" || lc === "th" ? lc : "en")).notFound });
+    }
     if (o.taken) return; // repeated /start
     o.taken = chat; await this.s.put("o:" + id, o);
     const lang = o.lang;
@@ -885,7 +890,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (data === "w" || data === "b") {
       if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: (data === "w" ? `🙋 ${tbl}เรียกพนักงาน` : `🧾 ${tbl}ขอเช็คบิล`) + `\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [data === "w" ? qkb(chat)[1] : billKb(chat)] } });
       // with a kitchen group the guest hears "on the way" only after the staff presses the button
-      await this.out(chat, { text: data === "w" ? (k ? t.waiterSent : t.waiterOk) : (k ? t.billSent : t.billOk) });
+      await this.out(chat, { text: data === "w" ? (k ? t.waiterSent : t.waiterOk) : (k ? t.billSent : t.billOk), gk: lang });
       return;
     }
     if (data === "m") return this.out(chat, { text: T(lang).hello, kb: [[{ t: T(lang).menuBtn, u: await this.menuUrl(chat), p: 1 }]] });
@@ -895,7 +900,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       if (data !== "p:ok" || !pend || !pend.length) return this.out(chat, { text: okT[1], gk: lang });
       const lines = pend.map((a, n) => `${n + 1}. ${esc(a.e)}${a.v ? " (" + esc(a.v) + ")" : ""}\nx ${a.q} = ${a.sum} ฿${a.note ? "\n⚠️ " + esc(a.note) : ""}`);
       const sum = pend.reduce((x, a) => x + a.sum, 0);
-      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `➕ ${tbl}เพิ่มออเดอร์\n${lines.join("\n\n")}\n\nรวม: ${sum} ฿\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [[{ text: "✅ รับออเดอร์ / Принято", callback_data: "a:" + chat }], ...qkb(chat)] } });
+      if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `➕ ${tbl}เพิ่มออเดอร์\n${lines.join("\n\n")}\n\nรวม: ${sum} ฿\nVAT 7%: +${Math.round(sum * 0.07)} ฿\nยอดชำระ: ${sum + Math.round(sum * 0.07)} ฿\n👤 ${this.who(from, chat)}`, reply_markup: { inline_keyboard: [[{ text: "✅ รับออเดอร์ / Принято", callback_data: "a:" + chat }], ...qkb(chat)] } });
       return this.out(chat, { text: okT[0], gk: lang });
     }
     if (data.startsWith("f:")) {
