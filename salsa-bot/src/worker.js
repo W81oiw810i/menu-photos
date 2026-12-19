@@ -186,6 +186,12 @@ async function serveMenu(req, env, url) {
     const prefix = new URL(base + "/").pathname;
     if (t.href.startsWith(base + "/")) h.set("Location", "/" + t.pathname.slice(prefix.length) + t.search);
   }
+  // the menu page itself: phones and browsers must check for a new version every time
+  // (otherwise they keep the old menu for hours after an update); pictures stay cached
+  if ((h.get("Content-Type") || "").includes("text/html")) {
+    h.set("Cache-Control", "no-cache");
+    h.delete("Expires");
+  }
   return new Response(r.body, { status: r.status, headers: h });
 }
 
