@@ -78,6 +78,9 @@ const L = {
 const T = (lang) => L[lang] || L.en;
 const FLAV_TH = ["วานิลลา", "ช็อกโกแลต", "สตรอว์เบอร์รี่"];
 const IG = "https://www.instagram.com/salsamexicanapatong/", FB = "https://www.facebook.com/Salsamexicanapatong";
+// LINE button colours in the "after the order" message: Yandex orange, Google green, Instagram pink, Facebook blue
+const BTN_COLOR = { ya: "#FF6A00", go: "#34A853", ig: "#E1306C", fb: "#1877F2" };
+
 const SOCIAL = {
   // ru: parts - plain text blocks and link lines {l: label, b: shorter LINE button label, u: link code}; links hidden in words (see askSocial)
   ru: [
@@ -784,7 +787,9 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       }
       const lineBody = parts.map((x) => (typeof x === "string"
         ? { type: "text", text: x, wrap: true }
-        : { type: "button", height: "sm", style: "secondary", action: { type: "uri", label: (x.b || x.l).slice(0, 40), uri: x.href } }));
+        : BTN_COLOR[x.u]
+          ? { type: "button", height: "sm", style: "primary", color: BTN_COLOR[x.u], action: { type: "uri", label: (x.b || x.l).slice(0, 40), uri: x.href } }
+          : { type: "button", height: "sm", style: "secondary", action: { type: "uri", label: (x.b || x.l).slice(0, 40), uri: x.href } }));
       return this.out(chat, { text: html, html: true, gk: lang, lineBody });
     }
     const text = soc;
