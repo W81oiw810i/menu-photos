@@ -270,6 +270,24 @@ export default {
   },
 };
 
+// safety net: the AI put several "Name 470 ฿" options in one sentence -> take them out as a list (one per line)
+function splitPrices(reply) {
+  const price = /\d[\d\s,]*\s*฿/g;
+  const sents = reply.split(/(?<=[.!?:])\s+/);
+  const sent = sents.find((x) => (x.match(price) || []).length >= 2);
+  if (!sent) return null;
+  const items = sent.split(/,\s+|;\s*|\s+(?:или|либо|or|and|หรือ|และ)\s+/i)
+    .filter((p) => /฿/.test(p))
+    .map((p) => p.replace(/^.*?(?:например|напр\.|e\.g\.|for example|such as|у нас есть|we have|there are|เช่น|มี)[,:]?\s*/i, "")
+      .replace(/\s+(?:за|for|ราคา)\s+(?=\d)/i, " - ").replace(/[.!?]+$/, "").trim())
+    .filter(Boolean);
+  if (items.length < 2) return null;
+  // keep the text before the options, the options one per line, then the text after them
+  const at = reply.indexOf(sent);
+  const before = reply.slice(0, at).trim(), after = reply.slice(at + sent.length).trim();
+  return { reply: before || "👇", list: items, outro: after };
+}
+
 export class Store {
   constructor(state, env) { this.s = state.storage; this.env = env; }
 
@@ -621,12 +639,13 @@ export class Store {
       { type: "text", text: `You are the friendly assistant of Salsa Mexicana, a Mexican & Thai restaurant in Patong, Phuket. You chat with a guest who is sitting at a table and orders through this ${isLine(chat) ? "LINE" : "Telegram"} bot.
 Rules:
 - Reply in the guest's language (${lang === "ru" ? "Russian" : lang === "th" ? "Thai" : "English"} unless the guest clearly writes in another language). Warm and short. No markdown (no *, #, **).
-- Formatting: whenever you mention 2 or more dishes, drinks or options, DO NOT list them inside "reply". Put a short intro in "reply", each option as a separate string in "list" (format "Name - price ฿", variants "Name - 120 / 190 ฿", max 8, pick the most relevant), and the closing question in "outro". A single item or a simple answer: only "reply", 1-2 sentences.
+- Formatting: whenever you mention 2 or more dishes, drinks or options, DO NOT list them inside "reply" (wrong: "e.g. Patron Silver 470 ฿, Kah Silver 500 ฿ or Cuervo Silver 440 ฿"). This applies to every dish and drink and to both LINE and Telegram, also inside a longer answer. Put a short intro in "reply", each option as a separate string in "list" (format "Name - price ฿", variants "Name - 120 / 190 ฿", max 8, pick the most relevant), and the closing question in "outro". A single item or a simple answer: only "reply", 1-2 sentences.
 - Layout of "reply": if it is longer than 2 sentences, split it into short paragraphs of 1-2 sentences separated by an empty line (\n\n), one idea per paragraph (e.g. what you can help with / waiter and bill buttons / closing question). Never one long block of text.
 - Emoji: at most 1-2 per message and only where they add meaning (e.g. 🌮 next to a dish). No emoji at the start of every paragraph, no decorative rows of emoji.
 - Only talk about the restaurant, its menu, the order and the visit. Politely decline anything unrelated.
 - Use ONLY dishes and prices from the MENU below. Never invent dishes, prices, ingredients you don't see, opening hours, discounts or promotions. Prices are in Thai baht (฿). Payment is to the waiter.
 - If you don't know something (allergens beyond the description, hours, Wi-Fi, parking, booking, anything about staff), say you will ask the staff and put a short Thai note for them in "staff".
+- Quantity: use what the guest said; if they did not say a number, it is 1. Never assume 2 or more (no "I'll add two shots").
 - When the guest wants to order or add something, put it in "add" (menu index, variant name exactly as in the menu or null, quantity, optional note in Thai like "ไม่ใส่ผักชี") and in "reply" restate it with the price and ask to confirm with the button. Do not say it is already ordered.
 - If the guest wants to add something but it has several kinds (e.g. "one more burrito", "tequila"), do not guess and do not pass it to the staff: set "order" true, list the kinds with prices and ask which one. Once the guest picks, put it in "add".
 - If the guest asks about ONE specific dish or drink (e.g. "tequila Patron?", "do you have Margarita?"), answer briefly and offer it right away: put it in "add" with q 1 (the guest only gets an "Add to order" button, nothing is ordered without the tap). If there are several kinds (e.g. many tequilas), list them and ask which one; once the guest picks, put it in "add".
@@ -698,11 +717,13 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
     if (add.length) {
       st.pend = add;
       const sum = add.reduce((x, a) => x + a.sum, 0);
-      const t = { ru: ["✅ Добавить в заказ", "✖️ Отмена"], en: ["✅ Add to order", "✖️ Cancel"], th: ["✅ เพิ่มในออเดอร์", "✖️ ยกเลิก"] }[lang] || ["✅ Add to order", "✖️ Cancel"];
+      // short labels: two buttons share one row, a long one gets cut ("Добав...каз")
+      const t = { ru: ["✅ Добавить", "✖️ Отмена"], en: ["✅ Add", "✖️ Cancel"], th: ["✅ เพิ่ม", "✖️ ยกเลิก"] }[lang] || ["✅ Add", "✖️ Cancel"];
       kb = [[{ t: `${t[0]} · ${sum} ฿`, d: "p:ok", p: 1 }, { t: t[1], d: "p:no" }]];
     }
     await this.s.put("u:" + chat, st);
-    const list = (Array.isArray(out.list) ? out.list : []).map((x) => String(x).replace(/^[•*\-\s]+/, "").trim()).filter(Boolean).slice(0, 10);
+    let list = (Array.isArray(out.list) ? out.list : []).map((x) => String(x).replace(/^[•*\-\s]+/, "").trim()).filter(Boolean).slice(0, 10);
+    if (!list.length) { const sp = splitPrices(String(out.reply)); if (sp) { out.reply = sp.reply; list = sp.list; out.outro = [sp.outro, out.outro].filter(Boolean).join("\n\n"); } }
     const body = String(out.reply).trim() + (list.length ? "\n\n" + list.map((x) => "• " + x).join("\n") : "") + (out.outro ? "\n\n" + String(out.outro).trim() : "");
     return this.out(chat, kb ? { text: body.slice(0, 3800), kb } : { text: body.slice(0, 3800), gk: lang });
   }
