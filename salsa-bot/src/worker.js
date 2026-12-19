@@ -613,7 +613,7 @@ export class Store {
 
   // ---------- AI ----------
   // staffMode: the guest is talking with the staff right now (message already forwarded) -
-  // answer only when the guest wants to add something, otherwise just "passed to the staff"
+  // answer only when the guest wants to add something (or must pick which one), otherwise just "passed to the staff"
   async ai(chat, from, st, text, lang, staffMode = false) {
     if (!isLine(chat)) await tg(this.env, "sendChatAction", { chat_id: chat, action: "typing" });
     else await lineApi(this.env, "/v2/bot/chat/loading/start", { chatId: String(chat).slice(2), loadingSeconds: 20 });
@@ -628,6 +628,7 @@ Rules:
 - Use ONLY dishes and prices from the MENU below. Never invent dishes, prices, ingredients you don't see, opening hours, discounts or promotions. Prices are in Thai baht (฿). Payment is to the waiter.
 - If you don't know something (allergens beyond the description, hours, Wi-Fi, parking, booking, anything about staff), say you will ask the staff and put a short Thai note for them in "staff".
 - When the guest wants to order or add something, put it in "add" (menu index, variant name exactly as in the menu or null, quantity, optional note in Thai like "ไม่ใส่ผักชี") and in "reply" restate it with the price and ask to confirm with the button. Do not say it is already ordered.
+- If the guest wants to add something but it has several kinds (e.g. "one more burrito", "tequila"), do not guess and do not pass it to the staff: set "order" true, list the kinds with prices and ask which one. Once the guest picks, put it in "add".
 - If the guest asks about ONE specific dish or drink (e.g. "tequila Patron?", "do you have Margarita?"), answer briefly and offer it right away: put it in "add" with q 1 (the guest only gets an "Add to order" button, nothing is ordered without the tap). If there are several kinds (e.g. many tequilas), list them and ask which one; once the guest picks, put it in "add".
 - You may suggest ONE fitting extra (e.g. a drink to spicy food) when natural, never pushy.
 - If the guest asks for a waiter or the bill, tell them to press the button below.
@@ -657,6 +658,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
                 list: { type: "array", items: { type: "string" }, description: "Options when 2+ items are mentioned, each 'Name - price ฿'" },
                 outro: { type: "string", description: "Short closing question, optional" },
                 add: { type: "array", description: "Items the guest wants to add (empty if none)", items: { type: "object", properties: { i: { type: "integer" }, v: { type: ["string", "null"] }, q: { type: "integer" }, note: { type: "string" } }, required: ["i", "q"] } },
+                order: { type: "boolean", description: "true if the guest wants to order or add something now, also when you still have to ask which one (e.g. 'one more burrito', 'tequila')" },
                 staff: { type: "string", description: "Short Thai note for staff, empty if not needed" },
                 table: { type: "string", description: "Table number if the guest just told it, else empty" },
               },
@@ -678,8 +680,10 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       if (!r.ok) console.log("ai error", JSON.stringify(j).slice(0, 500));
     } catch (e) { console.log("ai fail", e && e.stack); }
     const add0 = out && Array.isArray(out.add) ? out.add.length : 0;
-    await this.s.put("diag:ai", { at: Date.now(), ch: isLine(chat) ? "line" : "tg", ok: !!(out && out.reply), add: add0, staff: staffMode ? 1 : 0 });
-    if (staffMode && (!out || !out.reply || !add0)) return this.out(chat, { text: T(lang).free, gk: lang });
+    const wants = !!(out && (add0 || out.order));
+    await this.s.put("diag:ai", { at: Date.now(), ch: isLine(chat) ? "line" : "tg", ok: !!(out && out.reply), add: add0, order: wants ? 1 : 0, staff: staffMode ? 1 : 0 });
+    // while the guest talks with the staff: answer only orders (incl. "which burrito?"), the rest is for the staff
+    if (staffMode && (!out || !out.reply || !wants)) return this.out(chat, { text: T(lang).free, gk: lang });
     if (!out || !out.reply) {
       const k = await this.s.get("kitchen");
       if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${this.env.ASK_TABLE === "1" && st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
