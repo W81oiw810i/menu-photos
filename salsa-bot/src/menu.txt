@@ -18,23 +18,23 @@
 17|Mexican soups & salads|Cranberry Walnut Salad|Салат с клюквой и грецким орехом|สลัดแครนเบอร์รี่วอลนัท|250|Cranberry, walnut, apple and feta with olive dressing
 18|Mexican soups & salads|Mexican Salad|Мексиканский салат|สลัดเม็กซิกัน|290|Avocado, black beans, corn, pico de gallo and feta
 19|Mexican soups & salads|Mango Avocado Salad|Салат с манго и авокадо|สลัดมะม่วงอะโวคาโด|250|Mango, avocado, banana, almonds and feta with olive dressing
-20|Tacos & burritos|Sizzling Fajitas|Фахитас на сковороде|ฟาฮิต้ากระทะร้อน|Овощи 520 / Курица 530 / Креветки 560 / Стейк 580|Sizzling skillet with onions and peppers, tortilla chips, guacamole, salsa, sour cream and cheddar
-21|Tacos & burritos|Yucatan Fish Tacos|Тако с рыбой по-юкатански|ทาโก้ปลายูคาทาน|520|Soft tortillas filled with spicy fish, caramelized onions and pico de gallo
+20|Tacos & burritos|Sizzling Fajitas|Фахитас на сковороде|ฟาฮิต้ากระทะร้อน|Овощи 520 / Курица 530 / Креветки 560 / Стейк 580|Sizzling skillet with onions and peppers, with tortillas, guacamole, salsa, sour cream and cheddar
+21|Tacos & burritos|Yucatan Fish Tacos|Тако с рыбой по-юкатански|ทาโก้ปลายูคาทาน|520|Soft tortillas filled with spiced fish, caramelized onions and pico de gallo
 22|Tacos & burritos|Enchiladas|Энчиладас|เอนชิลาดา|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Corn tortillas baked in a spicy sauce with cheese, with your choice of filling
 23|Tacos & burritos|Tacos Tres|Тако Трес|ทาโก้ 3 ชิ้น|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Crispy or soft flatbread with tomatoes, salad and filling of your choice
-24|Tacos & burritos|Quesadilla|Кесадилья|เคซาดิย่า|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Fried tortillas with cheddar, tomatoes and your choice of toppings
-25|Tacos & burritos|Burritos Dos|Буррито Дос|เบอร์ริโต้ 2 ชิ้น|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Two grilled burritos: black bean puree, rice, cheese, tomatoes and your choice of toppings
-26|Tacos & burritos|Chimichanga|Чимичанга|ชิมิชังกา|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Two fried burritos with bean puree, rice, cheese, tomatoes and your choice of toppings
+24|Tacos & burritos|Quesadilla|Кесадилья|เคซาดิย่า|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Fried tortillas with cheddar, tomatoes and your choice of filling
+25|Tacos & burritos|Burritos Dos|Буррито Дос|เบอร์ริโต้ 2 ชิ้น|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Two grilled burritos: black bean puree, rice, cheese, tomatoes and your choice of filling
+26|Tacos & burritos|Chimichanga|Чимичанга|ชิมิชังกา|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Two fried burritos with bean puree, rice, cheese, tomatoes and your choice of filling
 27|Tacos & burritos|Nachos Grande|Начос Гранде|นาโชจัมโบ้|Овощи 520 / Курица 530 / Креветки 560 / Стейк 580|Large plate of nachos: lettuce, black beans, cheddar, sour cream, guacamole, salsa and choice of topping
 28|Tacos & burritos|Nacho Sampler|Начос ассорти|นาโชรวมหน้า|Классика 280 / Сыр и халапеньо 220|Chips each topped with black bean, cheddar and sour cream
 29|Tacos & burritos|Crispy Tostadas|Хрустящие тостадас|ทอสตาดากรอบ|Овощи 500 / Курица 520 / Креветки 530 / Стейк 540|Corn and wheat tortillas with black bean puree, cheese and choice of toppings
 30|Burgers|Hamburger|Гамбургер|แฮมเบอร์เกอร์|250|Beef burger with tomato, lettuce and onion, with potato wedges
 31|Burgers|Chicken Burger|Чикен бургер|เบอร์เกอร์ไก่|220|Burger with chicken and potato wedges
 32|Burgers|Cheese Burger|Чизбургер|ชีสเบอร์เกอร์|Чизбургер 240 / Блю-чиз + сыр 260 / Бекон + сыр 260 / Авокадо + сыр 260|Burger with cheese and potato wedges
-33|Burgers|Jambalaya|Джамбалайя|จัมบาลายา|310|Rice with tomatoes, chicken, shrimp, sausage and herbs - straight from New Orleans
+33|Burgers|Jambalaya|Джамбалайя|จัมบาลายา|310|Rice with tomatoes, chicken, shrimp, sausage and spices - straight from New Orleans
 34|Burgers|American Breakfast|Американский завтрак|อาหารเช้าอเมริกัน|250|Eggs, toast, bacon or ham, salad, juice or coffee
-35|Grill: meat & fish|Jamaican Jerk Chicken|Курица джерк по-ямайски|ไก่เจิร์กจาเมกา|500|Grilled chicken in Jamaican jerk sauce, black beans, rice, corn and asparagus
-36|Grill: meat & fish|Brazilian Citrus Chicken|Цитрусовая курица по-бразильски|ไก่ส้มบราซิล|520|Spicy grilled chicken with banana and mango, black beans, rice, corn and asparagus
+35|Grill: meat & fish|Jamaican Jerk Chicken|Курица джерк по-ямайски|ไก่เจิร์กจาเมกา|500|Grilled chicken in Jamaican jerk sauce with black beans, rice, corn and asparagus
+36|Grill: meat & fish|Brazilian Citrus Chicken|Цитрусовая курица по-бразильски|ไก่ส้มบราซิล|520|Spiced grilled chicken with banana and mango, black beans, rice, corn and asparagus
 37|Grill: meat & fish|Tuna Gardenia|Тунец Гардения|ทูน่าการ์ดีเนีย|580|Pepper crusted tuna on mashed potatoes with asparagus and California salad
 38|Grill: meat & fish|Salmon Gardenia|Лосось Гардения|แซลมอนการ์ดีเนีย|580|Grilled salmon on garlic herb puree, asparagus and cranberry salad
 39|Grill: meat & fish|Red Snapper Mango|Красный луциан с манго|ปลากะพงแดงซอสมะม่วง|520|Two snapper fillets with almonds, mango salsa and grilled asparagus
@@ -50,14 +50,14 @@
 49|Sauces & sides|Pico de Gallo|Пико-де-гальо|ปิโก เด กาโย|40|Pico de gallo
 50|Sauces & sides|Cheddar Cheese|Сыр чеддер|เชดดาร์ชีส|50|Shredded cheddar - add to nachos, tacos or burgers and it melts gently on top.
 51|Sauces & sides|Jalapeno Peppers|Халапеньо|พริกฮาลาเปโน|40|Pickled jalapeno peppers - for those who like it hot
-52|Sauces & sides|South Island Sauce|Соус South Island|ซอสเซาท์ไอส์แลนด์|20|Honey mustard sauce: sweet, with a mild bitterness
+52|Sauces & sides|South Island Sauce|Соус South Island|ซอสเซาท์ไอส์แลนด์|20|Honey mustard sauce: sweet, with a gentle mustard kick
 53|Sauces & sides|Sour Cream|Сметана|ซาวร์ครีม|20|Cool sour cream softens the heat and goes well with fajitas, burritos and nachos.
 54|Sauces & sides|Flour or Corn Tortilla|Тортилья пшеничная или кукурузная|แผ่นตอร์ติญ่า|15|Wheat or corn tortilla
 55|Sauces & sides|Black Beans, Corn and Rice|Чёрная фасоль, кукуруза и рис|ถั่วดำ ข้าวโพด และข้าว|50|Black beans, corn and rice
 56|Sauces & sides|Brown Refried Beans|Фасоль рефрайд|ถั่วบด|50|Refried beans
 57|Sauces & sides|Black Refried Beans|Чёрная фасоль рефрайд|ถั่วดำบด|50|Refried black beans
 58|Sauces & sides|Mashed Potato|Картофельное пюре|มันบด|60|Mashed potatoes
-59|Sauces & sides|Garlic Herb Mashed Potatoes|Чесночное пюре с травами|มันบดกระเทียมสมุนไพร|70|Garlic puree with herbs
+59|Sauces & sides|Garlic Herb Mashed Potatoes|Чесночное пюре с травами|มันบดกระเทียมสมุนไพร|70|Garlic mashed potatoes with herbs
 60|Sauces & sides|Grill Asparagus|Спаржа на гриле|หน่อไม้ฝรั่งย่าง|120|Grilled asparagus
 61|Thai salads|Raw Shrimp in Fish Sauce|Креветки в рыбном соусе|กุ้งแช่น้ำปลา|200|Raw shrimp in a spicy fish sauce and lime sauce
 62|Thai salads|Kale Salad with Prawns|Салат из капусты кале с креветками|สลัดคะน้ากุ้ง|280|Kale with raw shrimp in a zesty dressing
@@ -69,7 +69,7 @@
 68|Thai salads|Papaya Salad with Shrimp|Сом Там с креветками|ส้มตำกุ้ง|280|Crispy green papaya, tomatoes, peanuts and shrimp in a sweet, sour and spicy dressing
 69|Thai salads|Papaya Salad with Crab|Сом Там с крабом|ส้มตำปู|570|Green papaya with Isan crab: crispy, sour-spicy, with a hint of saltiness
 70|Thai salads|Larb (Minced Spicy Meat)|Ларб - острый салат из рубленого мяса|ลาบ|Курица 180 / Свинина 180 / Утка 180 / Говядина 250|Warm spicy salad of minced meat with herbs
-71|Thai starters|Chicken Satay|Сатэ из курицы|สะเต๊ะไก่|150|Tender grilled chicken skewers marinated with turmeric and thick peanut sauce
+71|Thai starters|Chicken Satay|Сатэ из курицы|สะเต๊ะไก่|150|Tender grilled chicken skewers marinated in turmeric, served with a thick peanut sauce
 72|Thai starters|Deep Fried Spring Rolls|Спринг-роллы|ปอเปี๊ยะทอด|150|Crispy fried pancake rolls with sauce
 73|Thai starters|Deep-Fried Chicken Wings|Куриные крылышки во фритюре|ปีกไก่ทอด|180|Golden crispy deep fried wings
 74|Thai starters|Deep-Fried Fish Cake|Тод Ман Пла - рыбные котлетки|ทอดมันปลา|150|Thai fish cakes with sweet and sour sauce
@@ -91,7 +91,7 @@
 90|Thai curries|Panang Curry|Пананг карри|พะแนง|Курица 200 / Свинина 200 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|Thick, creamy curry with lime leaves
 91|Thai curries|Spicy & Sour Shrimp Curry|Кэнг Сом с креветками|แกงส้มกุ้งชะอมไข่|280|Hot and sour curry with shrimp and cha-om omelette
 92|Thai curries|Spicy & Sour Mix Seafood Curry|Кэнг Сом с морепродуктами|แกงส้มทะเล|380|Hot and sour curry soup with seafood and vegetables on a tamarind base
-93|Thai stir-fried|Stir-Fried Holy Basil|Пад Крапао - жареное с базиликом|ผัดกะเพรา|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|A hit of Thai cuisine: meat or seafood with Thai basil and chili
+93|Thai stir-fried|Stir-Fried Holy Basil|Пад Крапао - жареное с базиликом|ผัดกะเพรา|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|A hit of Thai cuisine: meat or seafood with holy basil and chili
 94|Thai stir-fried|Fried with Cashew Nuts|Жареное с кешью|ผัดเม็ดมะม่วงหิมพานต์|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|Meat or seafood with cashews and vegetables
 95|Thai stir-fried|Sweet & Sour|Кисло-сладкое|ผัดเปรี้ยวหวาน|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|In sweet and sour sauce with pineapple and vegetables
 96|Thai stir-fried|Garlic and Pepper|Жареное с чесноком и перцем|ผัดกระเทียมพริกไทย|Курица 250 / Свинина 250 / Говядина 250 / Креветки 280 / Кальмар 380 / Морепродукты 380|Fried with garlic and black pepper
@@ -101,13 +101,13 @@
 100|Thai stir-fried|Curry Powder|Жареное с карри-порошком|ผัดผงกะหรี่|Креветки 280 / Кальмар 280 / Морепродукты 380|Wok-fried seafood with yellow curry, egg and vegetables
 101|Thai stir-fried|Fried Herbal Vegetables|Пад Ча - жареное с травами|ผัดฉ่า|Курица 180 / Свинина 180 / Рыба 280 / Креветки 280 / Кальмар 280 / Морепродукты 380|Spicy fried with pepper and Thai herbs
 102|Thai stir-fried|Fried Spicy|Пад Кхи Мао - острое по-тайски|ผัดขี้เมา|Курица 180 / Свинина 180 / Рыба 280 / Креветки 280 / Кальмар 280 / Морепродукты 380|Spicy fried with basil and pepper
-103|Thai stir-fried|Fried Mixed Vegetables|Жареные овощи ассорти|ผัดผักรวม|Овощи 150 / Курица 180 / Свинина 180 / Креветки 280 / Кальмар 280 / Морепродукты 380|Assorted fried vegetables
+103|Thai stir-fried|Fried Mixed Vegetables|Жареные овощи ассорти|ผัดผักรวม|Овощи 150 / Курица 180 / Свинина 180 / Креветки 280 / Кальмар 280 / Морепродукты 380|Stir-fried mixed vegetables
 104|Thai stir-fried|Stir Fried Beef with Oyster Sauce|Говядина в устричном соусе|เนื้อผัดน้ำมันหอย|250|Tender beef from the wok in thick oyster sauce with vegetables and green onions
 105|Thai stir-fried|Fried Morning Glory|Жареная водяная ипомея|ผัดผักบุ้ง|150|Morning glory fried over high heat with garlic and chili
 106|Thai stir-fried|Fried Roasted Chilli Paste|Жареное с пастой из жареного чили|ผัดน้ำพริกเผา|Креветки 280 / Кальмар 280 / Морепродукты 380|Seafood from a wok with nam prik pao paste: sweet-spicy, smoky
 107|Noodles & rice|Thai Fried Noodles|Пад Тай|ผัดไทย|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|Thai fried rice noodles
 108|Noodles & rice|Fried Noodles with Soy Sauce|Пад Си Ю - лапша в соевом соусе|ผัดซีอิ๊ว|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|Wide noodles fried in soy sauce
-109|Noodles & rice|Fried Noodle with Kale|Рад На - лапша с китайской капустой|ราดหน้าคะน้า|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|Wide rice noodles in a thick sauce with Chinese kailan cabbage
+109|Noodles & rice|Fried Noodle with Kale|Рад На - лапша с китайской капустой|ราดหน้าคะน้า|Курица 180 / Свинина 180 / Говядина 250 / Креветки 280 / Кальмар 280 / Морепродукты 380|Wide rice noodles in a thick sauce with Chinese kale (kai-lan)
 110|Noodles & rice|Baked Vermicelli|Запечённая фунчоза|กุ้งอบวุ้นเส้น|Креветки 280 / Морепродукты 380|Glass noodles stewed in a pot with shrimp, ginger and pepper
 111|Noodles & rice|Fried Rice|Жареный рис|ข้าวผัด|Курица 180 / Свинина 180 / Говядина 250 / Краб 280 / Креветки 280 / Кальмар 280 / Морепродукты 420|Thai fried rice
 112|Noodles & rice|Pineapple Fried Rice|Жареный рис с ананасом|ข้าวผัดสับปะรด|380|Fried rice with pineapple and vegetables, served in half a pineapple
@@ -116,7 +116,7 @@
 115|Fish (Thai)|Steamed Seabass with Soya Sauce|Сибас на пару в соевом соусе|ปลากะพงนึ่งซีอิ๊ว|690|Steamed whole sea bass with ginger and green onions in soy sauce
 116|Fish (Thai)|Steamed Seabass with Lemon Chilli|Сибас на пару с лаймом и чили|ปลากะพงนึ่งมะนาว|690|Steamed whole sea bass in a hot and sour sauce of lime, garlic and chili
 117|Fish (Thai)|Fried Seabass with Trio Taste Sauce|Сибас в соусе трёх вкусов|ปลากะพงราดพริกสามรส|690|Crispy fried sea bass with a sauce that is sweet, sour and spicy at once
-118|Fish (Thai)|Fried Seabass with Garlic and Pepper|Сибас с чесноком и перцем|ปลากะพงทอดกระเทียมพริกไทย|690|Crispy fried sea bass generously sprinkled with roasted garlic and pepper
+118|Fish (Thai)|Fried Seabass with Garlic and Pepper|Сибас с чесноком и перцем|ปลากะพงทอดกระเทียมพริกไทย|690|Crispy fried sea bass generously sprinkled with fried garlic and pepper
 119|Fish (Thai)|Fried Seabass with Fish Sauce|Сибас в рыбном соусе|ปลากะพงทอดน้ำปลา|690|Whole sea bass, fried until crispy, with aromatic fish sauce
 120|Fish (Thai)|Fried Seabass with Chilli Sauce|Сибас в остром соусе|ปลากะพงราดพริก|690|Crispy fried sea bass with chili and garlic sauce
 121|Fish (Thai)|Stir Fried Fish with Cashew|Сибас с кешью|ปลาผัดเม็ดมะม่วงหิมพานต์|690|Fried sea bass with cashew nuts, vegetables and sweet sauce
@@ -152,11 +152,11 @@
 151|Cocktails|Frozen Passion Margarita|Фроузен маргарита маракуйя|โฟรเซ่นมาร์การิต้าเสาวรส|Бокал 180 / Кувшин 640|Tequila, triple sec and ice, blended with passion fruit into an icy slush
 152|Cocktails|Frozen Pineapple Margarita|Фроузен маргарита ананасовая|โฟรเซ่นมาร์การิต้าสับปะรด|Бокал 180 / Кувшин 640|Tequila, triple sec and ice, blended with pineapple into an icy slush
 153|Cocktails|Frozen Watermelon Margarita|Фроузен маргарита арбузная|โฟรเซ่นมาร์การิต้าแตงโม|Бокал 180 / Кувшин 640|Tequila, triple sec and ice, blended with watermelon into an icy slush
-154|Cocktails|Frozen Strawberry Daiquiri|Фроузен дайкири клубничный|โฟรเซ่นไดคิรีสตรอว์เบอร์รี่|Бокал 180 / Кувшин 640|Rum, triple sec and ice, shaken with ripe strawberries
-155|Cocktails|Frozen Mango Daiquiri|Фроузен дайкири манго|โฟรเซ่นไดคิรีมะม่วง|Бокал 180 / Кувшин 640|Rum, triple sec and ice, shaken with mango
-156|Cocktails|Frozen Blueberry Daiquiri|Фроузен дайкири черничный|โฟรเซ่นไดคิรีบลูเบอร์รี่|Бокал 180 / Кувшин 640|Rum, triple sec and ice, shaken with blueberries
-157|Cocktails|Frozen Cranberry Daiquiri|Фроузен дайкири клюквенный|โฟรเซ่นไดคิรีแครนเบอร์รี่|Бокал 180 / Кувшин 640|Rum, triple sec and ice, shaken with cranberries
-158|Cocktails|Frozen Lemon Daiquiri|Фроузен дайкири лимонный|โฟรเซ่นไดคิรีมะนาว|Бокал 180 / Кувшин 640|Rum, triple sec and ice, shaken with lemon
+154|Cocktails|Frozen Strawberry Daiquiri|Фроузен дайкири клубничный|โฟรเซ่นไดคิรีสตรอว์เบอร์รี่|Бокал 180 / Кувшин 640|Rum, triple sec and ice, blended with ripe strawberries
+155|Cocktails|Frozen Mango Daiquiri|Фроузен дайкири манго|โฟรเซ่นไดคิรีมะม่วง|Бокал 180 / Кувшин 640|Rum, triple sec and ice, blended with mango
+156|Cocktails|Frozen Blueberry Daiquiri|Фроузен дайкири черничный|โฟรเซ่นไดคิรีบลูเบอร์รี่|Бокал 180 / Кувшин 640|Rum, triple sec and ice, blended with blueberries
+157|Cocktails|Frozen Cranberry Daiquiri|Фроузен дайкири клюквенный|โฟรเซ่นไดคิรีแครนเบอร์รี่|Бокал 180 / Кувшин 640|Rum, triple sec and ice, blended with cranberries
+158|Cocktails|Frozen Lemon Daiquiri|Фроузен дайкири лимонный|โฟรเซ่นไดคิรีมะนาว|Бокал 180 / Кувшин 640|Rum, triple sec and ice, blended with lemon
 159|Cocktails|El Mojito|Мохито|โมฮิโต้|Бокал 180 / Кувшин 640|Rum, fresh lime, mint, cane syrup and soda water
 160|Cocktails|Strawberry Mojito|Мохито клубничный|โมฮิโต้สตรอว์เบอร์รี่|Бокал 180 / Кувшин 640|Rum, fresh mint, lime and strawberry soda
 161|Cocktails|Passion Mojito|Мохито маракуйя|โมฮิโต้เสาวรส|Бокал 180 / Кувшин 640|Rum, fresh mint, lime and passion fruit soda
@@ -174,25 +174,25 @@
 173|Cocktails|Caipirinha|Кайпиринья|ไคพิรินญา|180|Cachaça, fresh lime and cane sugar are a sour, refreshing Brazilian hit.
 174|Cocktails|Red Sangria|Красная сангрия|แซงกรีอาแดง|Бокал 280 / Кувшин 850|Red wine, rum and fresh fruit - fruity, aromatic, perfect by the jug for a group.
 175|Cocktails|Michelada|Мичелада|มิเชลาด้า|280|Mexican beer cocktail: cold beer, lime, salt and hot spices on the rim of the glass.
-176|Mocktails|Lemon Margarita on the Rock (alcohol-free)|Маргарита лимонная б/а|มาร์การิต้ามะนาว (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: lemon margarita
-177|Mocktails|Strawberry Margarita on the Rock (alcohol-free)|Маргарита клубничная б/а|มาร์การิต้าสตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: strawberry margarita
-178|Mocktails|Blueberry Margarita on the Rock (alcohol-free)|Маргарита черничная б/а|มาร์การิต้าบลูเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: blueberry margarita
-179|Mocktails|Mango Margarita on the Rock (alcohol-free)|Маргарита манго б/а|มาร์การิต้ามะม่วง (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: mango margarita
-180|Mocktails|Lemon Frozen Margarita (alcohol-free)|Фроузен маргарита лимонная б/а|โฟรเซ่นมาร์การิต้ามะนาว (ไม่มีแอลกอฮอล์)|150|Mocktail: Frozen margarita lemon
-181|Mocktails|Strawberry Frozen Margarita (alcohol-free)|Фроузен маргарита клубничная б/а|โฟรเซ่นมาร์การิต้าสตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: strawberry frozen margarita
-182|Mocktails|Passion Frozen Margarita (alcohol-free)|Фроузен маргарита маракуйя б/а|โฟรเซ่นมาร์การิต้าเสาวรส (ไม่มีแอลกอฮอล์)|150|Mocktail: Frozen margarita passion fruit
-183|Mocktails|Mango Frozen Margarita (alcohol-free)|Фроузен маргарита манго б/а|โฟรเซ่นมาร์การิต้ามะม่วง (ไม่มีแอลกอฮอล์)|150|Mocktail: Frozen Margarita Mango
-184|Mocktails|Strawberry Frozen Daiquiri (alcohol-free)|Фроузен дайкири клубничный б/а|โฟรเซ่นไดคิรีสตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: strawberry frozen daiquiri
-185|Mocktails|Cranberry Frozen Daiquiri (alcohol-free)|Фроузен дайкири клюквенный б/а|โฟรเซ่นไดคิรีแครนเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: frozen cranberry daiquiri
-186|Mocktails|Mango Frozen Daiquiri (alcohol-free)|Фроузен дайкири манго б/а|โฟรเซ่นไดคิรีมะม่วง (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: frozen mango daiquiri
-187|Mocktails|Blueberry Frozen Daiquiri (alcohol-free)|Фроузен дайкири черничный б/а|โฟรเซ่นไดคิรีบลูเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: blueberry frozen daiquiri
-188|Mocktails|Lemon El Mojito (alcohol-free)|Мохито лимонный б/а|โมฮิโต้มะนาว (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: lemon mojito
-189|Mocktails|Strawberry El Mojito (alcohol-free)|Мохито клубничный б/а|โมฮิโต้สตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: strawberry mojito
-190|Mocktails|Passion El Mojito (alcohol-free)|Мохито маракуйя б/а|โมฮิโต้เสาวรส (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: passion fruit mojito
-191|Mocktails|Blueberry El Mojito (alcohol-free)|Мохито черничный б/а|โมฮิโต้บลูเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: blueberry mojito
-192|Mocktails|Mai Tai (alcohol-free)|Май Тай б/а|ไมไท (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: Mai Tai
-193|Mocktails|Pina Colada (alcohol-free)|Пина Колада б/а|พีน่าโคลาด้า (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: Pina Colada
-194|Mocktails|Phuket Paradise (alcohol-free)|Пхукет Парадайз б/а|ภูเก็ตพาราไดซ์ (ไม่มีแอลกอฮอล์)|150|Non-alcoholic cocktail: Phuket Paradise
+176|Mocktails|Lemon Margarita on the Rocks (alcohol-free)|Маргарита лимонная б/а|มาร์การิต้ามะนาว (ไม่มีแอลกอฮอล์)|150|Alcohol-free Lemon Margarita on the Rocks: fruit, syrup and ice
+177|Mocktails|Strawberry Margarita on the Rocks (alcohol-free)|Маргарита клубничная б/а|มาร์การิต้าสตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Strawberry Margarita on the Rocks: fruit, syrup and ice
+178|Mocktails|Blueberry Margarita on the Rocks (alcohol-free)|Маргарита черничная б/а|มาร์การิต้าบลูเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Blueberry Margarita on the Rocks: fruit, syrup and ice
+179|Mocktails|Mango Margarita on the Rocks (alcohol-free)|Маргарита манго б/а|มาร์การิต้ามะม่วง (ไม่มีแอลกอฮอล์)|150|Alcohol-free Mango Margarita on the Rocks: fruit, syrup and ice
+180|Mocktails|Lemon Frozen Margarita (alcohol-free)|Фроузен маргарита лимонная б/а|โฟรเซ่นมาร์การิต้ามะนาว (ไม่มีแอลกอฮอล์)|150|Alcohol-free Lemon Frozen Margarita: fruit, syrup and ice
+181|Mocktails|Strawberry Frozen Margarita (alcohol-free)|Фроузен маргарита клубничная б/а|โฟรเซ่นมาร์การิต้าสตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Strawberry Frozen Margarita: fruit, syrup and ice
+182|Mocktails|Passion Frozen Margarita (alcohol-free)|Фроузен маргарита маракуйя б/а|โฟรเซ่นมาร์การิต้าเสาวรส (ไม่มีแอลกอฮอล์)|150|Alcohol-free Passion Frozen Margarita: fruit, syrup and ice
+183|Mocktails|Mango Frozen Margarita (alcohol-free)|Фроузен маргарита манго б/а|โฟรเซ่นมาร์การิต้ามะม่วง (ไม่มีแอลกอฮอล์)|150|Alcohol-free Mango Frozen Margarita: fruit, syrup and ice
+184|Mocktails|Strawberry Frozen Daiquiri (alcohol-free)|Фроузен дайкири клубничный б/а|โฟรเซ่นไดคิรีสตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Strawberry Frozen Daiquiri: fruit, syrup and ice
+185|Mocktails|Cranberry Frozen Daiquiri (alcohol-free)|Фроузен дайкири клюквенный б/а|โฟรเซ่นไดคิรีแครนเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Cranberry Frozen Daiquiri: fruit, syrup and ice
+186|Mocktails|Mango Frozen Daiquiri (alcohol-free)|Фроузен дайкири манго б/а|โฟรเซ่นไดคิรีมะม่วง (ไม่มีแอลกอฮอล์)|150|Alcohol-free Mango Frozen Daiquiri: fruit, syrup and ice
+187|Mocktails|Blueberry Frozen Daiquiri (alcohol-free)|Фроузен дайкири черничный б/а|โฟรเซ่นไดคิรีบลูเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Blueberry Frozen Daiquiri: fruit, syrup and ice
+188|Mocktails|Lemon El Mojito (alcohol-free)|Мохито лимонный б/а|โมฮิโต้มะนาว (ไม่มีแอลกอฮอล์)|150|Alcohol-free Lemon El Mojito: fruit, syrup and ice
+189|Mocktails|Strawberry El Mojito (alcohol-free)|Мохито клубничный б/а|โมฮิโต้สตรอว์เบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Strawberry El Mojito: fruit, syrup and ice
+190|Mocktails|Passion El Mojito (alcohol-free)|Мохито маракуйя б/а|โมฮิโต้เสาวรส (ไม่มีแอลกอฮอล์)|150|Alcohol-free Passion El Mojito: fruit, syrup and ice
+191|Mocktails|Blueberry El Mojito (alcohol-free)|Мохито черничный б/а|โมฮิโต้บลูเบอร์รี่ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Blueberry El Mojito: fruit, syrup and ice
+192|Mocktails|Mai Tai (alcohol-free)|Май Тай б/а|ไมไท (ไม่มีแอลกอฮอล์)|150|Alcohol-free Mai Tai: fruit, syrup and ice
+193|Mocktails|Pina Colada (alcohol-free)|Пина Колада б/а|พีน่าโคลาด้า (ไม่มีแอลกอฮอล์)|150|Alcohol-free Pina Colada: fruit, syrup and ice
+194|Mocktails|Phuket Paradise (alcohol-free)|Пхукет Парадайз б/а|ภูเก็ตพาราไดซ์ (ไม่มีแอลกอฮอล์)|150|Alcohol-free Phuket Paradise: fruit, syrup and ice
 195|Tequila|Kah Anejo|Kah Anejo||540|Tequila Kah Anejo, single shot
 196|Tequila|Kah Reposado|Kah Reposado||520|Tequila Kah Reposado, single shot
 197|Tequila|Kah Silver|Kah Silver||500|Tequila Kah Silver, single shot
