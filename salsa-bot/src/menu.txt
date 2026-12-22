@@ -59,8 +59,8 @@
 58|Sauces & sides|Mashed Potato|Картофельное пюре|มันบด|60|Mashed potatoes
 59|Sauces & sides|Garlic Herb Mashed Potatoes|Чесночное пюре с травами|มันบดกระเทียมสมุนไพร|70|Garlic mashed potatoes with herbs
 60|Sauces & sides|Grill Asparagus|Спаржа на гриле|หน่อไม้ฝรั่งย่าง|120|Grilled asparagus
-61|Thai salads|Raw Shrimp in Fish Sauce|Креветки в рыбном соусе|กุ้งแช่น้ำปลา|200|Raw shrimp in a spicy fish sauce and lime sauce
-62|Thai salads|Kale Salad with Prawns|Салат из капусты кале с креветками|สลัดคะน้ากุ้ง|280|Kale with raw shrimp in a zesty dressing
+61|Thai salads|Raw Shrimp in Fish Sauce|Сырые креветки в рыбном соусе|กุ้งแช่น้ำปลา|200|Raw shrimp in a spicy fish sauce and lime sauce
+62|Thai salads|Kale Salad with Prawns|Салат из капусты кале с креветками|สลัดผักเคลกุ้ง|280|Kale with raw shrimp in a zesty dressing
 63|Thai salads|Spicy Shrimps Salad|Ям Кунг - острый салат с креветками|ยำกุ้ง|280|Juicy shrimp with lime, chilli, shallots and fresh herbs
 64|Thai salads|Spicy Seafood Salad|Ям Талэ - салат с морепродуктами|ยำทะเล|380|Spicy salad with assorted seafood
 65|Thai salads|Spicy Tuna Salad|Острый салат с тунцом|ยำทูน่า|180|Tuna with lime, chili, onion and herbs
