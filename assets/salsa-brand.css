@@ -132,3 +132,34 @@ html.salsa-brand.light .it .pr,html.salsa-brand.light .ci .pr,html.salsa-brand.l
 html.salsa-brand.light .add:not(.n){color:#C0281E!important;border-color:rgba(214,40,40,.45)!important}
 html.salsa-brand.light .it,html.salsa-brand.light .ci,html.salsa-brand.light .promo{border-color:rgba(42,30,23,.07)}
 html.salsa-brand.light .cback,html.salsa-brand.light .fsplit .ccart{background:#fff!important}
+
+/* =====================================================================
+   5. Крупный шрифт (кнопка «Аа» в шапке меню)
+   html.fs1 - крупнее, html.fs2 - самый крупный. Меняется только текст,
+   фото и кнопки мессенджеров не трогаем. Масштаб - переменная --fk.
+   ===================================================================== */
+html.fs1{--fk:1.18;--fn:1.15}
+html.fs2{--fk:1.36;--fn:1.25}
+.fsz{position:relative;font:700 15px/1 var(--salsa-font-body);letter-spacing:-.02em}
+.fsz::before,.thm::before{content:"";position:absolute;inset:-7px -3px}
+.thm{position:relative}
+.fsz .dots{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px}
+.fsz .dots i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.3}
+html:not(.fs1):not(.fs2) .fsz .dots i:nth-child(1),html.fs1 .fsz .dots i:nth-child(2),html.fs2 .fsz .dots i:nth-child(3){background:var(--salsa-orange);opacity:1}
+.fsz b{font:inherit;transform:translateY(-2px)}
+html:is(.fs1,.fs2){
+  & :is(.brand small,.it .meta,.ci .meta,.note,.nsum,.gsec,.cbx-gh,.waiter small){font-size:calc(12.5px*var(--fk))!important}
+  & :is(.promo .sm,.promo .go,.more,.ci .more.wish,.dbody .en,.dwish .nsum,.err,.allbtn){font-size:calc(13px*var(--fk))!important}
+  & :is(.it .dwrap>.desc,.cbx-it,.cbx-it.cbx-c,.cbx-chip,.nin,.nok){font-size:calc(14px*var(--fk))!important}
+  & :is(.it h3,.hrow .pr,.ci h3,.ci .qcol .pr,.dbody>p,.vopt,.lab,.vrow,.waiter b,.dwish .more.wish,.cwish .more.wish,.sheet p){font-size:calc(15px*var(--fk))!important}
+  & :is(input.f,textarea.f,.cbx-field input){font-size:calc(16px*var(--fk))!important}
+  & .tot{font-size:calc(18px*var(--fk))}
+  & .dprice{font-size:calc(22px*var(--fk))}
+  & .dbody h1{font-size:calc(24px*var(--fn))}
+  & .fyc{font-size:calc(13.5px*var(--fk));height:auto;min-height:calc(30px*var(--fk))}
+  & .nav button{font-size:calc(10px*var(--fk))}
+  & .it .meta{white-space:normal}
+  & .cbx-chip{height:auto;min-height:28px}
+}
+html:is(.fs1,.fs2) .cwish .more.wish{text-align:left}
+@media(max-width:345px){html.salsa-brand .hd{gap:4px}html.salsa-brand .hd .brand b{font-size:13px}html.salsa-brand .hd .lsw button{padding:5px 5px}html.salsa-brand .hd .lsw{padding:3px;gap:0}}

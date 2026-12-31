@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" class="salsa-brand"><head><script>try{if(localStorage.getItem("sm_theme")=="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<html lang="ru" class="salsa-brand"><head><script>try{if(localStorage.getItem("sm_theme")=="light")document.documentElement.classList.add("light");const f=localStorage.getItem("sm_font");if(f=="1"||f=="2")document.documentElement.classList.add("fs"+f)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="../assets/Phosphor.woff2" as="font" type="font/woff2" crossorigin>
@@ -452,11 +452,12 @@ html[lang=th] .gsec,html[lang=th] .cbx-gh,html[lang=th] .cbx-gl,html[lang=th] .p
 .fsplit:has(#sendLn) .cta{font-size:clamp(12px,3.4vw,15px)!important;gap:4px!important}
 .fsplit:has(#sendLn) .cwa{flex:1.3 1 0!important}.fsplit:has(#sendLn) .ctg{flex:1.2 1 0!important}.fsplit:has(#sendLn) .cln{flex:.85 1 0!important}
 </style>
-<link rel="stylesheet" href="../assets/salsa-brand.css?v=4"></head><body>
+<link rel="stylesheet" href="../assets/salsa-brand.css?v=5"></head><body>
 
 <div class="wrap" id="home">
  <div class="hd">
   <div class="brand"><small id="hello"></small><b>Salsa Mexicana</b></div>
+  <button class="thm fsz" id="fsz" aria-label="Text size"><b>Aa</b><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
   <button class="thm" id="thm" aria-label="theme"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <div class="lsw" id="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="ru">RU</button></div>
   <button class="pill acc" id="tblBtn"></button>
@@ -746,6 +747,7 @@ $("nCart").onclick=openCart;
 $("nWaiter").onclick=waiter;$("waiterBtn").onclick=waiter;
 
 $("tblBtn").onclick=()=>{if(!tableFromQR)askTable()};
+$("fsz").onclick=()=>{const c=document.documentElement.classList,n=((c.contains("fs2")?2:c.contains("fs1")?1:0)+1)%3;c.remove("fs1","fs2");if(n)c.add("fs"+n);try{localStorage.setItem("sm_font",n)}catch(e){}};
 $("thm").onclick=()=>{const L=document.documentElement.classList.toggle("light");try{localStorage.setItem("sm_theme",L?"light":"dark")}catch(e){};const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=L?"#f6f4ef":"#0A0B0E"};
 $("lang").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.l==lang)return;lang=b.dataset.l;try{localStorage.setItem("sm_lang",lang)}catch(e){};renderHome()};
 
