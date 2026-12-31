@@ -163,3 +163,28 @@ html:is(.fs1,.fs2){
 }
 html:is(.fs1,.fs2) .cwish .more.wish{text-align:left}
 @media(max-width:345px){html.salsa-brand .hd{gap:4px}html.salsa-brand .hd .brand b{font-size:13px}html.salsa-brand .hd .lsw button{padding:5px 5px}html.salsa-brand .hd .lsw{padding:3px;gap:0}}
+/* =====================================================================
+   6. Карточка блюда в списке: «+ / -» под ценой справа (просьба Романа 31.12),
+   «Описание» и «Пожелания» ниже. На крупном шрифте этот ряд идёт под фото.
+   ===================================================================== */
+#list .hrow{align-items:flex-start;gap:10px}
+#list .ttx{flex:1;min-width:0}
+#list .ttx h3{overflow-wrap:break-word}
+#list .pcol :is(.add,.qm)::before{inset:-4px}
+#list .pcol{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#list .pcol .add,#list .pcol .qm{width:36px;height:36px;margin:0;align-self:auto}
+#list .pcol .addc svg{width:36px;height:36px}
+#list .pcol .qst{gap:8px;align-self:auto}
+#list .mrow .more{margin:0;white-space:nowrap}
+html:is(.fs1,.fs2) #list{
+  --ph:86px;
+  & .it{display:block}
+  & .it>.tx{display:contents}
+  & .it>.thumb{float:left;width:var(--ph);height:var(--ph);margin:0 0 2px}
+  & :is(.hrow,.nsum){margin:0 0 0 calc(var(--ph) + 12px)}
+  & .ttx .meta{margin:0}
+  & .nsum{margin-top:2px}
+  & .mrow{clear:both;padding-top:8px;gap:4px 16px}
+}
+@media(max-width:375px){html.fs2 #list{--ph:68px;& .hrow{gap:8px}& .ttx h3,& .pcol .pr{font-size:18px!important}}}
+@media(max-width:345px){#list .ttx h3{hyphens:auto;-webkit-hyphens:auto}#list .it>.thumb{width:64px;height:64px}#list .mrow{gap:4px 10px}html:is(.fs1,.fs2) #list{--ph:58px;& .ttx h3,& .pcol .pr{font-size:16.5px!important}}}
