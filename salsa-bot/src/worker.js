@@ -270,6 +270,23 @@ export default {
   },
 };
 
+// English dish name -> Russian / Thai name from the menu; brands without a translation map to themselves,
+// so that "Coffee" inside "Patron Coffee" stays untouched
+const NAMES = new Map(MENU_TXT.split("\n").map((l) => l.split("|")).filter((c) => c.length > 4)
+  .map((c) => [c[2].toLowerCase(), { ru: c[3] || c[2], th: c[4] || c[2] }]));
+const NAME_RE = new RegExp("(?<![\\p{L}\\p{N}])(?:" + [...NAMES.keys()].sort((a, b) => b.length - a.length)
+  .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\p{L}\\p{N}])", "giu");
+// safety net: the AI answered in Russian / Thai but left the dish names in English
+function localNames(text, lang) {
+  if (lang !== "ru" && lang !== "th") return text;
+  return String(text).replace(NAME_RE, (m) => {
+    const n = NAMES.get(m.toLowerCase())[lang];
+    return n.toLowerCase() === m.toLowerCase() || text.includes(n) ? m : n; // the translated name is already there
+  });
+}
+// language the answer is really written in (the guest may have switched)
+const replyLang = (text, lang) => /[\u0400-\u04FF]/.test(text) ? "ru" : /[\u0E00-\u0E7F]/.test(text) ? "th" : /[a-z]/i.test(text) ? "en" : lang;
+
 // safety net: the AI put several "Name 470 ฿" options in one sentence -> take them out as a list (one per line)
 function splitPrices(reply) {
   const price = /\d[\d\s,]*\s*฿/g;
@@ -603,6 +620,11 @@ export class Store {
       await this.s.put("u:" + chat, keep);
       return this.out(chat, { text: "🔄 Demo reset. Send a new order from the menu." });
     }
+    if (text && !text.startsWith("/")) {
+      // Cyrillic / Thai script switches the language; Latin text alone (often a dish name like "Patron silver") does not
+      const det = /[\u0400-\u04FF]/.test(text) ? "ru" : /[\u0E00-\u0E7F]/.test(text) ? "th" : /[a-z]/i.test(text) && !st.lang ? "en" : null;
+      if (det && det !== st.lang) { st.lang = det; await this.s.put("u:" + chat, st); }
+    }
     if (text && !text.startsWith("/") && st.staffAt && Date.now() - st.staffAt < 15 * 6e4) {
       const k = await this.s.get("kitchen");
       if (k) {
@@ -615,10 +637,7 @@ export class Store {
       }
     }
     if (text && !text.startsWith("/")) {
-      // Cyrillic / Thai script switches the language; Latin text alone (often a dish name like "Patron silver") does not
-      const det = /[\u0400-\u04FF]/.test(text) ? "ru" : /[\u0E00-\u0E7F]/.test(text) ? "th" : /[a-z]/i.test(text) && !st.lang ? "en" : null;
-      if (det && det !== st.lang) { st.lang = det; await this.s.put("u:" + chat, st); }
-      if (this.env.ANTHROPIC_API_KEY) return this.ai(chat, from, st, text, det || lang);
+      if (this.env.ANTHROPIC_API_KEY) return this.ai(chat, from, st, text, st.lang || lang);
     }
     const lang2 = st.lang || lang;
     // free text without AI: forward to staff
@@ -639,6 +658,7 @@ export class Store {
       { type: "text", text: `You are the friendly assistant of Salsa Mexicana, a Mexican & Thai restaurant in Patong, Phuket. You chat with a guest who is sitting at a table and orders through this ${isLine(chat) ? "LINE" : "Telegram"} bot.
 Rules:
 - Reply in the guest's language (${lang === "ru" ? "Russian" : lang === "th" ? "Thai" : "English"} unless the guest clearly writes in another language). Warm and short. No markdown (no *, #, **).
+- Dish and drink names: always in the language of your reply, in "reply", "list" and "outro". Replying in Russian: copy the name from the Russian column; in Thai: from the Thai column (if it is empty, keep the English name); in English or any other language: from the English column. Example for "Orange Juice": Russian "Сок апельсиновый - 120 ฿", Thai "น้ำส้ม - 120 ฿". Translate variant names (Курица, Бокал...) into the reply language too; only "v" inside "add" stays exactly as in the menu. Do this even if earlier messages in this chat used names in another language.
 - Formatting: whenever you mention 2 or more dishes, drinks or options, DO NOT list them inside "reply" (wrong: "e.g. Patron Silver 470 ฿, Kah Silver 500 ฿ or Cuervo Silver 440 ฿"). This applies to every dish and drink and to both LINE and Telegram, also inside a longer answer. Put a short intro in "reply", each option as a separate string in "list" (format "Name - price ฿", variants "Name - 120 / 190 ฿", max 8, pick the most relevant), and the closing question in "outro". A single item or a simple answer: only "reply", 1-2 sentences.
 - Layout of "reply": if it is longer than 2 sentences, split it into short paragraphs of 1-2 sentences separated by an empty line (\n\n), one idea per paragraph (e.g. what you can help with / waiter and bill buttons / closing question). Never one long block of text.
 - Emoji: at most 1-2 per message and only where they add meaning (e.g. 🌮 next to a dish). No emoji at the start of every paragraph, no decorative rows of emoji.
@@ -674,7 +694,7 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
               type: "object",
               properties: {
                 reply: { type: "string", description: "Intro / answer for the guest, plain text, no lists" },
-                list: { type: "array", items: { type: "string" }, description: "Options when 2+ items are mentioned, each 'Name - price ฿'" },
+                list: { type: "array", items: { type: "string" }, description: "Options when 2+ items are mentioned, each 'Name - price ฿', Name in the language of the reply" },
                 outro: { type: "string", description: "Short closing question, optional" },
                 add: { type: "array", description: "Items the guest wants to add (empty if none)", items: { type: "object", properties: { i: { type: "integer" }, v: { type: ["string", "null"] }, q: { type: "integer" }, note: { type: "string" } }, required: ["i", "q"] } },
                 order: { type: "boolean", description: "true if the guest wants to order or add something now, also when you still have to ask which one (e.g. 'one more burrito', 'tequila')" },
@@ -708,6 +728,10 @@ Always answer by calling the "respond" tool exactly once. Put the text for the g
       if (k) await this.km(chat, "sendMessage", { chat_id: k, parse_mode: "HTML", text: `💬 ${this.env.ASK_TABLE === "1" && st.table ? "โต๊ะ " + esc(st.table) + " - " : ""}${this.who(from, chat)}:\n${esc(text)}` });
       return this.out(chat, { text: T(lang).free, gk: lang });
     }
+    const rl = replyLang(`${out.reply} ${out.outro || ""}`, lang);
+    out.reply = localNames(out.reply, rl);
+    if (out.outro) out.outro = localNames(out.outro, rl);
+    if (Array.isArray(out.list)) out.list = out.list.map((x) => localNames(String(x), rl));
     if (out.table && this.env.ASK_TABLE === "1") st.table = String(out.table).replace(/\D/g, "").slice(0, 4) || st.table;
     st.h = [...msgs, { role: "assistant", content: [out.reply, ...(Array.isArray(out.list) ? out.list.map((x) => "• " + x) : []), out.outro || ""].join("\n") }].slice(-12);
     const k = await this.s.get("kitchen");
