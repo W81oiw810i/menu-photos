@@ -188,3 +188,20 @@ html:is(.fs1,.fs2) #list{
 }
 @media(max-width:375px){html.fs2 #list{--ph:68px;& .hrow{gap:8px}& .ttx h3,& .pcol .pr{font-size:18px!important}}}
 @media(max-width:345px){#list .ttx h3{hyphens:auto;-webkit-hyphens:auto}#list .it>.thumb{width:64px;height:64px}#list .mrow{gap:4px 10px}html:is(.fs1,.fs2) #list{--ph:58px;& .ttx h3,& .pcol .pr{font-size:16.5px!important}}}
+
+/* =====================================================================
+   7. Строка поиска с выбранными рубриками: плашки на всю высоту поля,
+   без пустого места вокруг (просьба Романа 01.01). Поле ввода справа
+   узкое, пока гость не печатает (класс typ).
+   ===================================================================== */
+html .cbx-field.has{padding:4px;
+  & .cbx-chip{height:36px;min-height:36px;padding-left:13px}
+  & .cbx-chip button{padding:0 11px 0 6px}
+  & input{min-width:20px}
+  &.typ input{min-width:130px}
+  &::before,&::after{content:"";position:sticky;z-index:1;flex:none;align-self:stretch;width:22px;margin-block:-4px;pointer-events:none;opacity:0}
+  &::before{left:-4px;margin-inline:0 -26px;background:linear-gradient(90deg,var(--card),transparent)}
+  &::after{right:-4px;margin-inline:-26px 0;background:linear-gradient(270deg,var(--card),transparent)}
+  &.sl::before,&.sr::after{opacity:1}
+}
+html:not(.fs1):not(.fs2) .cbx-field.has .cbx-chip{font-size:14px}
