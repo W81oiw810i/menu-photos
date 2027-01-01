@@ -445,7 +445,7 @@ html.light .cback{background:#fff!important;color:#FF6A00!important;box-shadow:i
 .fsplit .cln{flex:1 1 0;gap:6px;background:#06C755!important;color:#fff}.fsplit .cln.busy{opacity:.75}.fsplit:has(#sendLn){gap:6px}.fsplit:has(#sendLn) .cta{font-size:13px;padding-left:4px!important;padding-right:4px!important;gap:4px;letter-spacing:-.01em;min-width:0}.fsplit:has(#sendLn) .walogo{font-size:18px}.fsplit:has(#sendLn) .cta svg{width:17px;height:17px}@media(max-width:360px){.fsplit:has(#sendLn) .cta{font-size:0}.fsplit:has(#sendLn) .walogo{font-size:24px}.fsplit:has(#sendLn) .cta svg{width:24px;height:24px}}
 html.pgcov #home,html.pgcov .nav{opacity:0;pointer-events:none}
 </style>
-<link rel="stylesheet" href="../assets/salsa-brand.css?v=6"></head><body>
+<link rel="stylesheet" href="../assets/salsa-brand.css?v=7"></head><body>
 
 <div class="wrap" id="home">
  <div class="hd">
@@ -753,7 +753,11 @@ function cbxO(o){const p=$("cbxPop");const was=p.classList.contains("open");p.cl
 function cbxTop(){const c=$("cbx"),p=$("cbxPop");if(!p.classList.contains("open"))return;const y=c.getBoundingClientRect().top+scrollY-10;if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:"auto"});cbxFit()}
 function cbxFit(){const c=$("cbx"),p=$("cbxPop"),vv=window.visualViewport;const vh=vv?vv.height:innerHeight;const top=c.getBoundingClientRect().bottom+8-(vv?vv.offsetTop:0);let lim=vh;const nv=document.querySelector(".nav");if(nv){const r=nv.getBoundingClientRect(),nt=r.top-(vv?vv.offsetTop:0);if(r.height&&nt>top&&nt<lim)lim=nt}p.style.maxHeight=Math.max(160,lim-top-10)+"px"}
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if($("cbxPop").classList.contains("open"))cbxFit()});
-function cbxR(){const t=T[lang];$("q").placeholder=selC.size?"":L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");$("cbxGo").setAttribute("aria-label",t.findB);$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip g-${GOF[ci]}" role="button" onclick="event.stopPropagation();cbxT(${ci})">${esc(cshort(ci))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);if($("cbxPop").classList.contains("open"))cbxL()}
+/* поле с выбранными рубриками: подсказка только если для неё есть место, по краям прокрутки - затухание */
+function cbxFade(){const f=$("cbxF");f.classList.toggle("sl",f.scrollLeft>2);f.classList.toggle("sr",f.scrollLeft+f.clientWidth<f.scrollWidth-2)}
+function cbxHint(){const q=$("q"),n=selC.size;$("cbxF").classList.toggle("has",n>0);$("cbxF").classList.toggle("typ",n>0&&!!q.value);q.placeholder=n?L3("Добавить ещё","Add more","เพิ่มอีก"):L3("Блюдо или категория","Dish or category","อาหารหรือหมวดหมู่");if(n){const x=(cbxHint.x=cbxHint.x||document.createElement("canvas").getContext("2d")),cs=getComputedStyle(q);x.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;if(x.measureText(q.placeholder).width+12>q.clientWidth)q.placeholder=" "}cbxFade()}
+$("cbxF").addEventListener("scroll",cbxFade,{passive:true});addEventListener("resize",()=>cbxHint());if(document.fonts)document.fonts.ready.then(()=>cbxHint());
+function cbxR(){const t=T[lang];$("cbxGo").setAttribute("aria-label",t.findB);$("cbxChips").innerHTML=[...selC].map(ci=>`<span class="cbx-chip g-${GOF[ci]}" role="button" onclick="event.stopPropagation();cbxT(${ci})">${esc(cshort(ci))}<button aria-label="remove" onclick="event.stopPropagation();cbxT(${ci})"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("");$("cbxClr").hidden=!(selC.size||$("q").value);cbxHint();if($("cbxPop").classList.contains("open"))cbxL()}
 function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
  const cs=MENU.cats.map((c,ci)=>ci).filter(ci=>!v||(MENU.cats[ci]+" "+(CAT_EN[MENU.cats[ci]]||"")+" "+(CAT_TH[MENU.cats[ci]]||"")+" "+GSHORT[ci].join(" ")+" "+GRP.find(g=>g.k==GOF[ci]).n.join(" ")).toLowerCase().includes(v));
  if(cs.length){GRP.forEach(g=>{const gc=g.c.filter(ci=>cs.includes(ci));if(!gc.length)return;h+=`<div class="cbx-gh g-${g.k}">${gName(g)}</div><div class="cbx-grid">`+gc.map(ci=>`<div class="cbx-it cbx-c g-${g.k}${selC.has(ci)?" sel":""}" role="option" aria-selected="${selC.has(ci)}" onmousedown="event.preventDefault()" onclick="cbxT(${ci})"><span>${esc(cshort(ci))}</span></div>`).join("")+`</div>`})}
@@ -764,7 +768,7 @@ function cbxL(){const t=T[lang],v=$("q").value.trim().toLowerCase();let h="";
 function cbxT(ci){selC.has(ci)?selC.delete(ci):selC.add(ci);curCat=-1;query="";$("q").value="";renderHome();if(!matchMedia("(pointer:coarse)").matches)$("q").focus();const cf=$("cbxF");if(cf)cf.scrollLeft=cf.scrollWidth}
 function cbxD(ii){cbxO(false);$("q").blur();openItem(ii)}
 function cbxGo(){query=$("q").value.trim();if(query&&selC.size){const ql=query.toLowerCase();if(!MENU.items.some(it=>selC.has(it.c)&&(it.n+" "+it.e+" "+(it.t||"")).toLowerCase().includes(ql)))selC.clear()}cbxO(false);$("q").blur();curCat=-1;renderHome();setTimeout(()=>$("chiprow").scrollIntoView({behavior:RM.matches?"auto":"smooth"}),30);fyRise($("list"),8)}
-$("q").oninput=()=>{$("cbxClr").hidden=!(selC.size||$("q").value);cbxO(true)};
+$("q").oninput=()=>{$("cbxClr").hidden=!(selC.size||$("q").value);cbxHint();if(selC.size)$("cbxF").scrollLeft=$("cbxF").scrollWidth;cbxO(true)};
 $("q").onfocus=()=>cbxO(true);
 $("q").onkeydown=e=>{const its=[...$("cbxPop").querySelectorAll(".cbx-it")];
  if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!$("cbxPop").classList.contains("open"))cbxO(true);cbxHi=Math.max(0,Math.min(its.length-1,cbxHi+(e.key=="ArrowDown"?1:-1)));its.forEach((x,i)=>x.classList.toggle("hi",i==cbxHi));its[cbxHi]&&its[cbxHi].scrollIntoView({block:"nearest"})}
