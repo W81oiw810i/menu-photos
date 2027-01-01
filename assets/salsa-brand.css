@@ -181,9 +181,8 @@ html:is(.fs1,.fs2) #list{
   & .it{display:block}
   & .it>.tx{display:contents}
   & .it>.thumb{float:left;width:var(--ph);height:var(--ph);margin:0 0 2px}
-  & :is(.hrow,.nsum){margin:0 0 0 calc(var(--ph) + 12px)}
+  & .hrow{margin:0 0 0 calc(var(--ph) + 12px)}
   & .ttx .meta{margin:0}
-  & .nsum{margin-top:2px}
   & .mrow{clear:both;padding-top:8px;gap:4px 16px}
 }
 @media(max-width:375px){html.fs2 #list{--ph:68px;& .hrow{gap:8px}& .ttx h3,& .pcol .pr{font-size:18px!important}}}
@@ -205,3 +204,22 @@ html .cbx-field.has{padding:4px;
   &.sl::before,&.sr::after{opacity:1}
 }
 html:not(.fs1):not(.fs2) .cbx-field.has .cbx-chip{font-size:14px}
+
+/* =====================================================================
+   8. Пожелания и варианты блюда без пустого места (просьба Романа 01.01).
+   Плашки растягиваются на всю ширину ряда, варианты стоят в две колонки.
+   Пока «Пожелания» открыты, строка с выбранным не дублируется.
+   ===================================================================== */
+#list .ttx .nsum{margin:2px 0 0}
+/* выбранное видно целиком: аллергию обрезать нельзя */
+:is(#list .ttx,.ci) .nsum{-webkit-line-clamp:none}
+:is(.it,.dwish).nopen .nsum{display:none}
+:is(.ntags,.cwish .tags) .fyc{flex:1 1 auto;justify-content:center;padding:0 8px}
+/* номер остроты - в углу плашки, чтобы ряды не прыгали при выборе */
+.fyc.spb .lv{position:absolute;top:-6px;right:-2px;margin:0;box-shadow:0 0 0 2px var(--card)}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  & .vopt{flex-wrap:wrap;align-content:center;gap:0 6px;margin:0;min-height:46px;padding:6px 12px;text-align:left;line-height:1.25}
+  & .vopt span{min-width:0;overflow-wrap:break-word}
+  & .vopt b{margin-left:auto;white-space:nowrap}
+  & .vopt:last-child:nth-child(odd){grid-column:1/-1}
+}
